@@ -7,8 +7,14 @@ import org.junit.Test
 class BackupCodecTest {
     private val data = AppData(
         periods = listOf(Period("2026-01-01", "2026-01-05"), Period("2026-01-29", null)),
-        logs = mapOf("2026-01-02" to DayLog(flow = 2, symptoms = listOf("Cólicos"), mood = 1, note = "Día pesado \"ñ\"")),
-        settings = Settings(defaultCycle = 30, defaultPeriod = 4, pinHash = "secret", pinSalt = "salt"),
+        logs = mapOf(
+            "2026-01-02" to DayLog(
+                flow = 2, symptoms = listOf("Hinchazón"), mood = 1, note = "Día pesado \"ñ\"",
+                feelings = listOf("Irritable", "Sensible"), painAreas = listOf("Cólicos", "Dolor de cabeza"),
+                sex = "Con condón", products = listOf("Copa"),
+            ),
+        ),
+        settings = Settings(defaultCycle = 30, defaultPeriod = 4, pinHash = "secret", pinSalt = "salt", contraception = "Pastilla"),
     )
 
     @Test
@@ -21,7 +27,32 @@ class BackupCodecTest {
         assertEquals(data.logs, restored.logs)
         assertEquals(30, restored.settings.defaultCycle)
         assertEquals(4, restored.settings.defaultPeriod)
+        assertEquals("Pastilla", restored.settings.contraception)
         assertEquals(null, restored.settings.pinHash)
+    }
+
+    @Test
+    fun restore_movesPre15PainSymptomsUnderWhereAndDropsUnknownValues() {
+        val b = BackupCodec.decode(
+            """{"format":"ciclo-respaldo","exportedAt":"x","periods":[],
+               "logs":{"2026-01-05":{"flow":1,"symptoms":["Cólicos","Acné","Dolor de espalda"],"sex":"algo raro"}},
+               "defaultCycle":28,"defaultPeriod":5,"contraception":"inventado"}""",
+        )
+        val restored = BackupCodec.restore(AppData(settings = Settings(contraception = "DIU de cobre")), b)
+        val log = restored.logs.getValue("2026-01-05")
+        assertEquals(listOf("Acné"), log.symptoms)
+        assertEquals(listOf("Cólicos", "Dolor de espalda"), log.painAreas)
+        assertEquals(null, log.sex)
+        assertEquals(null, restored.settings.contraception)
+    }
+
+    @Test
+    fun restore_oldBackupWithoutMethodKeepsThisPhonesMethod() {
+        val b = BackupCodec.decode(
+            """{"format":"ciclo-respaldo","exportedAt":"x","periods":[],"logs":{},"defaultCycle":28,"defaultPeriod":5}""",
+        )
+        val restored = BackupCodec.restore(AppData(settings = Settings(contraception = "Implante")), b)
+        assertEquals("Implante", restored.settings.contraception)
     }
 
     @Test

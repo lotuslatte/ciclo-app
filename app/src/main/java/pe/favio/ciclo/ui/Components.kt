@@ -148,3 +148,11 @@ fun MoodFace(mood: Int, color: Color, size: Dp = 26.dp) {
 fun SourceLine(text: String) {
     Text(text, color = C.Muted, fontSize = 12.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
 }
+
+/**
+ * Shown next to the estimated fertile days and ovulation when the user's method is hormonal
+ * (see [pe.favio.ciclo.data.Catalog.HORMONAL]); null otherwise.
+ */
+fun hormonalNote(method: String?): String? =
+    if (!pe.favio.ciclo.data.Catalog.isHormonal(method)) null
+    else "Usas un método hormonal (${method!!.lowercase()}). Con él, estos días estimados no indican cuándo hay riesgo de embarazo: tu protección depende del método, no de los días del ciclo."

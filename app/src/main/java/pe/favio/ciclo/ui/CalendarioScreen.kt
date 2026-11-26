@@ -63,9 +63,9 @@ import java.time.YearMonth
 
 val FLOW_LABELS = listOf("Nada", "Ligero", "Medio", "Abundante")
 val MOOD_LABELS = listOf("Muy mal", "Mal", "Normal", "Bien", "Genial")
+/** Pains are logged under "¿Dónde?" ([pe.favio.ciclo.data.Catalog.PAIN_AREAS]), not here. */
 val SYMPTOMS = listOf(
-    "Cólicos", "Dolor de cabeza", "Hinchazón", "Acné", "Senos sensibles",
-    "Cansancio", "Antojos", "Náuseas", "Dolor de espalda", "Insomnio",
+    "Hinchazón", "Acné", "Senos sensibles", "Cansancio", "Antojos", "Náuseas", "Insomnio",
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -314,6 +314,9 @@ private fun DayCard(
             DayKind.FERTILE -> "Día fértil (estimado)"
             DayKind.NONE -> null
         }?.let { Text(it, color = C.Muted, fontSize = 14.sp) }
+        if (info.kind == DayKind.FERTILE || info.kind == DayKind.OVULATION) {
+            hormonalNote(data.settings.contraception)?.let { Text(it, color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp) }
+        }
         (options.hint() ?: if (info.kind == DayKind.PERIOD) "Día de regla." else null)?.let {
             Text(it, color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)
         }
@@ -324,10 +327,14 @@ private fun DayCard(
             } else {
                 val parts = buildList {
                     if (log.flow > 0) add("Sangrado ${FLOW_LABELS[log.flow].lowercase()}")
+                    if (log.products.isNotEmpty()) add("Usaste: ${log.products.joinToString(", ").lowercase()}")
                     if (log.symptoms.isNotEmpty()) add(log.symptoms.joinToString(", "))
                     log.mood?.let { add("Ánimo: ${MOOD_LABELS[it].lowercase()}") }
+                    if (log.feelings.isNotEmpty()) add(log.feelings.joinToString(", ").lowercase())
                     log.pain?.let { add("Dolor $it/10") }
+                    if (log.painAreas.isNotEmpty()) add(log.painAreas.joinToString(", "))
                     if (log.limited) add("limitó tus actividades")
+                    log.sex?.let { add("Relación sexual: ${it.lowercase()}") }
                 }
                 if (parts.isNotEmpty()) Text(parts.joinToString(" · "), fontSize = 15.sp, lineHeight = 21.sp)
                 if (log.note.isNotBlank()) Text("“${log.note}”", color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)

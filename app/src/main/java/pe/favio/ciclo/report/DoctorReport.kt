@@ -53,6 +53,7 @@ object DoctorReport {
         }
         if (periods.isNotEmpty()) w.text("Duración de la regla: media ${periods.average().roundToInt()} días (mín. ${periods.min()}, máx. ${periods.max()})")
         bleeds.filter { !it.excluded }.maxByOrNull { it.start }?.let { w.text("Inicio de la última regla: ${it.start.format(dmy)}") }
+        s.contraception?.let { w.text("Método anticonceptivo: $it") }
         p.nextStart?.let {
             val r = p.nextRange
             w.text("Próxima regla estimada: ${it.format(dmy)}" + if (r != null) " (entre ${r.start.format(dmy)} y ${r.end.format(dmy)})" else "")

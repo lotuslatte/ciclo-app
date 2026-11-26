@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import pe.favio.ciclo.BetaSupport
 import pe.favio.ciclo.BuildConfig
+import pe.favio.ciclo.data.Catalog
 import pe.favio.ciclo.data.Store
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -213,6 +214,23 @@ fun AjustesScreen(
             HorizontalDivider(color = C.Divider)
             StepperRow("Duración de la regla", "Se ajusta sola con tus registros", s.defaultPeriod, 2..10) { v ->
                 onSettings { it.copy(defaultPeriod = v) }
+            }
+            HorizontalDivider(color = C.Divider)
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column {
+                    Text("Método anticonceptivo", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text("Aparece en el informe para tu médico. Toca otra vez para quitarlo.", color = C.Muted, fontSize = 13.sp)
+                }
+                OptionChips(
+                    Catalog.METHODS, setOfNotNull(s.contraception),
+                    { m -> onSettings { it.copy(contraception = if (it.contraception == m) null else m) } },
+                )
+                if (Catalog.isHormonal(s.contraception)) {
+                    Text(
+                        "Con un método hormonal, los días fértiles estimados se siguen mostrando, con un aviso de que no indican cuándo hay riesgo de embarazo.",
+                        color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp,
+                    )
+                }
             }
         }
 

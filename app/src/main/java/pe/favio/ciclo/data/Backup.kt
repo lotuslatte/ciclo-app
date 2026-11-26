@@ -16,6 +16,8 @@ data class Backup(
     val logs: Map<String, DayLog>,
     val defaultCycle: Int,
     val defaultPeriod: Int,
+    /** Added in 1.5; older backups have none and leave this phone's method as it is. */
+    val contraception: String? = null,
 ) {
     companion object {
         const val FORMAT = "ciclo-respaldo"
@@ -37,6 +39,7 @@ object BackupCodec {
             logs = data.logs,
             defaultCycle = data.settings.defaultCycle,
             defaultPeriod = data.settings.defaultPeriod,
+            contraception = data.settings.contraception,
         ),
     )
 
@@ -84,7 +87,11 @@ object BackupCodec {
         val restored = current.copy(
             periods = b.periods,
             logs = b.logs,
-            settings = current.settings.copy(defaultCycle = b.defaultCycle, defaultPeriod = b.defaultPeriod),
+            settings = current.settings.copy(
+                defaultCycle = b.defaultCycle,
+                defaultPeriod = b.defaultPeriod,
+                contraception = b.contraception ?: current.settings.contraception,
+            ),
         )
         return restored.sanitizedOrNull() ?: current
     }

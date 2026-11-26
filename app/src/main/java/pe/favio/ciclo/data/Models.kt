@@ -27,9 +27,18 @@ data class DayLog(
     val pain: Int? = null,
     /** Symptoms kept the user from usual activities. */
     val limited: Boolean = false,
+    /** Emotions of the day, from [Catalog.FEELINGS]. */
+    val feelings: List<String> = emptyList(),
+    /** Where it hurt, from the keys of [Catalog.PAIN_AREAS]. */
+    val painAreas: List<String> = emptyList(),
+    /** Sexual activity and protection used, from [Catalog.SEX]; null = not logged. */
+    val sex: String? = null,
+    /** Period products used, from [Catalog.PRODUCTS]. */
+    val products: List<String> = emptyList(),
 ) {
     val isEmpty: Boolean
-        get() = flow == 0 && symptoms.isEmpty() && mood == null && note.isBlank() && pain == null && !limited
+        get() = flow == 0 && symptoms.isEmpty() && mood == null && note.isBlank() && pain == null && !limited &&
+            feelings.isEmpty() && painAreas.isEmpty() && sex == null && products.isEmpty()
 }
 
 @Serializable
@@ -43,6 +52,8 @@ data class Settings(
     val pinSalt: String? = null,
     /** False until the first-use guide has been completed or skipped. */
     val onboarded: Boolean = false,
+    /** Contraceptive method, from [Catalog.METHODS]; null = not set. */
+    val contraception: String? = null,
 ) {
     val pinEnabled: Boolean get() = pinHash != null && pinSalt != null
 }
@@ -62,7 +73,7 @@ data class AppData(
     /** Logs keyed by date, in the shape the analysis code uses. */
     val entries: Map<LocalDate, DayEntry>
         get() = logs.mapKeys { LocalDate.parse(it.key) }
-            .mapValues { (_, l) -> DayEntry(l.flow, l.symptoms, l.pain, l.limited) }
+            .mapValues { (_, l) -> DayEntry(l.flow, l.symptoms + l.painAreas + l.feelings, l.pain, l.limited) }
 
     fun log(d: LocalDate): DayLog = logs[d.toString()] ?: DayLog()
 
@@ -85,16 +96,22 @@ data class AppData(
         return copy(
             periods = cleanPeriods,
             logs = logs.mapValues { (_, l) ->
+                // Before 1.5 three pains were symptoms; they now live under "¿Dónde?".
+                val legacyPain = l.symptoms.filter { it in Catalog.PAIN_AREAS }
                 l.copy(
                     flow = l.flow.coerceIn(Limits.FLOW),
                     mood = l.mood?.coerceIn(Limits.MOOD),
                     pain = l.pain?.coerceIn(Limits.PAIN),
+                    symptoms = l.symptoms - legacyPain.toSet(),
+                    painAreas = (l.painAreas + legacyPain).distinct(),
+                    sex = l.sex?.takeIf { it in Catalog.SEX },
                 )
             },
             settings = settings.copy(
                 defaultCycle = settings.defaultCycle.coerceIn(Limits.CYCLE),
                 defaultPeriod = settings.defaultPeriod.coerceIn(Limits.PERIOD),
                 remindDaysBefore = settings.remindDaysBefore.coerceIn(Limits.REMIND_DAYS),
+                contraception = settings.contraception?.takeIf { it in Catalog.METHODS },
             ),
         )
     }

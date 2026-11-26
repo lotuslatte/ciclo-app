@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pe.favio.ciclo.R
+import pe.favio.ciclo.data.Catalog
 import pe.favio.ciclo.data.DayLog
 import pe.favio.ciclo.domain.PeriodAction
 import androidx.compose.foundation.background
@@ -75,7 +76,36 @@ private fun Choice(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** Wrapping row of toggle chips. [selected] holds stored values; [label] gives the text shown for one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun OptionChips(
+    options: List<String>,
+    selected: Set<String>,
+    onToggle: (String) -> Unit,
+    label: (String) -> String = { it },
+    selectedBg: Color = C.RedTint,
+    selectedBorder: Color = C.Red,
+    selectedFg: Color = C.RedLight,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { o ->
+            Choice(
+                o in selected, { onToggle(o) },
+                Modifier.heightIn(min = 42.dp),
+                selectedBg = selectedBg, selectedBorder = selectedBorder, selectedFg = selectedFg,
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(label(o), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+    }
+}
+
+private fun ArrayList<String>.toggled(x: String): ArrayList<String> = ArrayList(if (x in this) this - x else this + x)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistroSheet(
     date: LocalDate,
@@ -93,6 +123,10 @@ fun RegistroSheet(
     var note by rememberSaveable { mutableStateOf(initial.note) }
     var pain by rememberSaveable { mutableStateOf(initial.pain) }
     var limited by rememberSaveable { mutableStateOf(initial.limited) }
+    var feelingList by rememberSaveable { mutableStateOf(ArrayList(initial.feelings)) }
+    var painAreaList by rememberSaveable { mutableStateOf(ArrayList(initial.painAreas)) }
+    var sex by rememberSaveable { mutableStateOf(initial.sex) }
+    var productList by rememberSaveable { mutableStateOf(ArrayList(initial.products)) }
     var markPeriod by rememberSaveable { mutableStateOf(true) }
     var saved by remember { mutableStateOf(false) }
 
@@ -100,7 +134,19 @@ fun RegistroSheet(
     fun saveAndClose() {
         if (!saved) {
             saved = true
-            val log = DayLog(flow, SYMPTOMS.filter { it in symptomList }, mood, note.trim(), pain, limited)
+            val log = DayLog(
+                flow = flow,
+                symptoms = SYMPTOMS.filter { it in symptomList },
+                mood = mood,
+                note = note.trim(),
+                pain = pain,
+                limited = limited,
+                feelings = Catalog.FEELINGS.filter { it in feelingList },
+                painAreas = Catalog.PAIN_AREAS.keys.filter { it in painAreaList },
+                sex = sex,
+                // Products only make sense with bleeding; clearing the flow clears them.
+                products = if (flow > 0) Catalog.PRODUCTS.filter { it in productList } else emptyList(),
+            )
             if (log != initial || (markAction != null && flow > 0 && markPeriod)) {
                 onSave(log, markAction != null && flow > 0 && markPeriod)
             }
@@ -177,22 +223,16 @@ fun RegistroSheet(
                 }
             }
 
+            if (flow > 0) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Kicker("Productos")
+                    OptionChips(Catalog.PRODUCTS, productList.toSet(), { productList = productList.toggled(it) })
+                }
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Kicker("Síntomas")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SYMPTOMS.forEach { s ->
-                        val on = s in symptoms
-                        Choice(
-                            on, { symptomList = ArrayList(if (on) symptomList - s else symptomList + s) },
-                            Modifier.heightIn(min = 42.dp),
-                            selectedBg = C.RedTint, selectedBorder = C.Red, selectedFg = C.RedLight,
-                        ) {
-                            Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(s, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                            }
-                        }
-                    }
-                }
+                OptionChips(SYMPTOMS, symptoms, { symptomList = symptomList.toggled(it) })
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,6 +262,11 @@ fun RegistroSheet(
                         }
                     }
                 }
+                Text("¿Dónde?", color = C.Muted, fontSize = 13.sp)
+                OptionChips(
+                    Catalog.PAIN_AREAS.keys.toList(), painAreaList.toSet(), { painAreaList = painAreaList.toggled(it) },
+                    label = { Catalog.PAIN_AREAS.getValue(it) },
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Me impidió hacer mis actividades", Modifier.weight(1f), fontSize = 15.sp)
                     Switch(
@@ -251,6 +296,17 @@ fun RegistroSheet(
                         }
                     }
                 }
+                Text("¿Cómo te sentiste?", color = C.Muted, fontSize = 13.sp)
+                OptionChips(
+                    Catalog.FEELINGS, feelingList.toSet(), { feelingList = feelingList.toggled(it) },
+                    selectedBg = C.Lav, selectedBorder = C.Ovul, selectedFg = C.LavText,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Kicker("Actividad sexual")
+                OptionChips(Catalog.SEX, setOfNotNull(sex), { sex = if (sex == it) null else it })
+                Text("Solo queda en tu teléfono y no entra en el informe para tu médico.", color = C.Muted, fontSize = 13.sp)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

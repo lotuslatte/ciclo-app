@@ -16,7 +16,7 @@ Tus datos se quedan contigo
 • Bloqueo con PIN opcional. Con el PIN activo, la app no aparece en capturas ni en apps recientes.
 
 Qué puedes hacer
-• Anotar inicio y fin de la regla, flujo, dolor, ánimo y otros síntomas.
+• Anotar inicio y fin de la regla, flujo y productos (toalla, tampón, copa…), dolor y dónde, ánimo y emociones, síntomas, actividad sexual y tu método anticonceptivo.
 • Ver el calendario con la regla prevista y los días fértiles estimados.
 • Recibir un recordatorio discreto antes de la fecha.
 • Leer sobre cada fase del ciclo, con las fuentes citadas.

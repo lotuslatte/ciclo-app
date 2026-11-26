@@ -100,6 +100,9 @@ fun HoyScreen(
                 )
             }
         }
+        if (p.hasData && (info.kind == DayKind.FERTILE || info.kind == DayKind.OVULATION)) {
+            hormonalNote(data.settings.contraception)?.let { Text(it, color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp) }
+        }
 
         if (!p.hasData) {
             CCard {

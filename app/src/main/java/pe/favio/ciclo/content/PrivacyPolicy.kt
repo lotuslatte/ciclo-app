@@ -16,8 +16,8 @@ object PrivacyPolicy {
         PolicySection(
             "Qué datos guarda Ciclo",
             listOf(
-                "Solo lo que tú escribes: las fechas de tus reglas, y por cada día el sangrado, los síntomas, el dolor, el ánimo y las notas que quieras anotar.",
-                "También guarda tus ajustes: la duración habitual de tu ciclo y de tu regla, tus recordatorios y, si lo activas, un PIN. El PIN no se guarda tal cual, sino transformado para que no pueda leerse.",
+                "Solo lo que tú escribes: las fechas de tus reglas, y por cada día el sangrado y los productos que usaste, los síntomas, el dolor y dónde lo sentiste, el ánimo y cómo te sentiste, la actividad sexual y las notas que quieras anotar.",
+                "También guarda tus ajustes: la duración habitual de tu ciclo y de tu regla, tus recordatorios, tu método anticonceptivo si lo indicas y, si lo activas, un PIN. El PIN no se guarda tal cual, sino transformado para que no pueda leerse.",
                 "Ciclo no te pide nombre, correo, teléfono ni ubicación. No hay cuentas ni registro.",
             ),
         ),
@@ -42,7 +42,7 @@ object PrivacyPolicy {
             listOf(
                 "Solo cuando tú lo decides, en estos casos:",
                 "Respaldo. Si tocas «Exportar», se crea un archivo con tus reglas y anotaciones en el lugar que elijas. Ese archivo no está cifrado: quien lo abra puede leerlo. Guárdalo en un lugar privado.",
-                "Informe para tu médico. Si creas el PDF y lo compartes, llega a la app o a la persona que tú elijas. El PDF tampoco está cifrado.",
+                "Informe para tu médico. Si creas el PDF y lo compartes, llega a la app o a la persona que tú elijas. El PDF tampoco está cifrado. Incluye tu método anticonceptivo si lo indicaste, pero no la actividad sexual.",
                 "Comentarios y reportes de error. Si eliges enviarlos, se abre la app que tú escojas (por ejemplo, el correo) con un texto que puedes revisar antes de mandarlo. Incluye la versión de la app y el modelo de tu teléfono. No incluye tus reglas ni tus anotaciones.",
                 "Una vez que un archivo o un mensaje sale de Ciclo, queda fuera del control de la app.",
             ),
