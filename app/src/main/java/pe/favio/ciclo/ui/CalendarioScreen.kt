@@ -32,7 +32,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -61,8 +64,11 @@ import pe.favio.ciclo.ui.theme.textColor
 import java.time.LocalDate
 import java.time.YearMonth
 
-val FLOW_LABELS = listOf("Nada", "Ligero", "Medio", "Abundante")
-val MOOD_LABELS = listOf("Muy mal", "Mal", "Normal", "Bien", "Genial")
+/** Display labels for [pe.favio.ciclo.data.DayLog.flow] 0..3; the log stores the index. */
+val FLOW_LABELS = listOf(R.string.flow_none, R.string.flow_light, R.string.flow_medium, R.string.flow_heavy)
+
+/** Display labels for [pe.favio.ciclo.data.DayLog.mood] 0..4; the log stores the index. */
+val MOOD_LABELS = listOf(R.string.mood_very_bad, R.string.mood_bad, R.string.mood_normal, R.string.mood_good, R.string.mood_great)
 /** Pains are logged under "¿Dónde?" ([pe.favio.ciclo.data.Catalog.PAIN_AREAS]), not here. */
 val SYMPTOMS = listOf(
     "Hinchazón", "Acné", "Senos sensibles", "Cansancio", "Antojos", "Náuseas", "Insomnio",
@@ -101,21 +107,21 @@ fun CalendarioScreen(
                 TextButton({
                     monthKey = YearMonth.from(today).toString()
                     selectedKey = today.toString()
-                }) { Text("Hoy", color = C.RedText, fontWeight = FontWeight.SemiBold) }
+                }) { Text(stringResource(R.string.tab_hoy), color = C.RedText, fontWeight = FontWeight.SemiBold) }
             }
             val navColors = IconButtonDefaults.iconButtonColors(containerColor = C.Surface, contentColor = C.Text)
             IconButton({ monthKey = month.minusMonths(1).toString() }, colors = navColors) {
-                Icon(painterResource(R.drawable.ic_chevron_left), "Mes anterior")
+                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.cal_prev_month))
             }
             Spacer(Modifier.size(4.dp))
             IconButton({ monthKey = month.plusMonths(1).toString() }, colors = navColors) {
-                Icon(painterResource(R.drawable.ic_chevron_right), "Mes siguiente")
+                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.cal_next_month))
             }
         }
 
         CCard(Modifier, bg = C.Surface) {
             Row(Modifier.fillMaxWidth()) {
-                listOf("L", "M", "M", "J", "V", "S", "D").forEach {
+                stringArrayResource(R.array.cal_weekday_initials).forEach {
                     Text(it, Modifier.weight(1f), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }
             }
@@ -149,13 +155,13 @@ fun CalendarioScreen(
             }
         }
 
-        Text("Toca un día para ver sus opciones.", color = C.Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
+        Text(stringResource(R.string.cal_tap_day), color = C.Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp))
         Box(Modifier.bringIntoViewRequester(dayCard)) {
             DayCard(p, data.log(selected), data, selected, today, onLog, onAction)
         }
         Legend()
         StatsRow(p)
-        SecondaryButton("Ver mis patrones e informe", onOpenStats)
+        SecondaryButton(stringResource(R.string.hoy_open_stats), onOpenStats)
     }
 }
 
@@ -182,21 +188,29 @@ private fun DayCell(
         isSelected -> C.RedLight
         else -> null
     }
+    val clickLabel = stringResource(R.string.cal_day_click_label)
+    val description = listOfNotNull(
+        Fmt.full(date),
+        if (isToday) stringResource(R.string.cal_a11y_today) else null,
+        when (kind) {
+            DayKind.PERIOD -> stringResource(R.string.cal_a11y_period)
+            DayKind.PREDICTED_PERIOD -> stringResource(R.string.cal_a11y_predicted)
+            DayKind.OVULATION -> stringResource(R.string.cal_a11y_ovulation)
+            DayKind.FERTILE -> stringResource(R.string.cal_a11y_fertile)
+            DayKind.NONE -> null
+        },
+        if (hasLog) stringResource(R.string.cal_a11y_logged) else null,
+        if (isSelected) stringResource(R.string.cal_a11y_selected) else null,
+    ).joinToString(", ")
     // The whole cell is the touch target and carries the spoken description, so a screen reader
     // announces one item per day ("martes 3 de marzo, regla") instead of a bare number.
     Box(
         modifier
             .height(50.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClickLabel = "ver opciones", onClick = onClick)
+            .clickable(onClickLabel = clickLabel, onClick = onClick)
             .semantics {
-                contentDescription = Fmt.full(date) + (if (isToday) ", hoy" else "") + when (kind) {
-                    DayKind.PERIOD -> ", regla"
-                    DayKind.PREDICTED_PERIOD -> ", regla prevista"
-                    DayKind.OVULATION -> ", ovulación estimada"
-                    DayKind.FERTILE -> ", día fértil estimado"
-                    DayKind.NONE -> ""
-                } + (if (hasLog) ", con anotación" else "") + (if (isSelected) ", seleccionado" else "")
+                contentDescription = description
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -262,24 +276,24 @@ private fun Legend() {
     }
     Column(Modifier.padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row {
-            Item("Regla", Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Red))
-            Item("Regla prevista", Modifier.weight(1f), Modifier.drawBehind {
+            Item(stringResource(R.string.cal_legend_period), Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Red))
+            Item(stringResource(R.string.cal_legend_predicted), Modifier.weight(1f), Modifier.drawBehind {
                 drawCircle(C.Red, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 3f))))
             })
         }
         Row {
-            Item("Días fértiles (estimado)", Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Lav).drawBehind {
+            Item(stringResource(R.string.cal_legend_fertile), Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Lav).drawBehind {
                 drawCircle(C.OvulRing, radius = size.minDimension / 2 - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
             })
-            Item("Ovulación (estimada)", Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Ovul).drawBehind {
+            Item(stringResource(R.string.cal_legend_ovulation), Modifier.weight(1f), Modifier.clip(CircleShape).background(C.Ovul).drawBehind {
                 drawCircle(Color.White, radius = size.minDimension / 2 - 3.dp.toPx(), style = Stroke(1.dp.toPx()))
             })
         }
         Row {
-            Item("Hoy", Modifier.weight(1f), Modifier.drawBehind {
+            Item(stringResource(R.string.tab_hoy), Modifier.weight(1f), Modifier.drawBehind {
                 drawCircle(C.Text, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
             })
-            Item("Día con anotación", Modifier.weight(1f), Modifier.drawBehind { drawCircle(C.Text, radius = 2.5.dp.toPx()) })
+            Item(stringResource(R.string.cal_legend_logged), Modifier.weight(1f), Modifier.drawBehind { drawCircle(C.Text, radius = 2.5.dp.toPx()) })
         }
     }
 }
@@ -303,51 +317,55 @@ private fun DayCard(
         val phase = info.phase
         if (phase != null && info.cycleDay != null) {
             Text(
-                "Fase ${PhaseContent.of(phase).name.lowercase()} · día ${info.cycleDay} del ciclo" + if (future) " (estimado)" else "",
+                stringResource(
+                    if (future) R.string.cal_phase_day_estimated else R.string.cal_phase_day,
+                    PhaseContent.of(phase).name.lowercase(), info.cycleDay,
+                ),
                 color = phase.textColor(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             )
         }
         when (info.kind) {
             DayKind.PERIOD -> null // the hint below already says where in the period this day is
-            DayKind.PREDICTED_PERIOD -> "Regla prevista"
-            DayKind.OVULATION -> "Ovulación (estimada)"
-            DayKind.FERTILE -> "Día fértil (estimado)"
+            DayKind.PREDICTED_PERIOD -> stringResource(R.string.cal_legend_predicted)
+            DayKind.OVULATION -> stringResource(R.string.cal_legend_ovulation)
+            DayKind.FERTILE -> stringResource(R.string.cal_kind_fertile)
             DayKind.NONE -> null
         }?.let { Text(it, color = C.Muted, fontSize = 14.sp) }
         if (info.kind == DayKind.FERTILE || info.kind == DayKind.OVULATION) {
             hormonalNote(data.settings.contraception)?.let { Text(it, color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp) }
         }
-        (options.hint() ?: if (info.kind == DayKind.PERIOD) "Día de regla." else null)?.let {
-            Text(it, color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)
+        (options.hint() ?: if (info.kind == DayKind.PERIOD) R.string.cal_period_day else null)?.let {
+            Text(stringResource(it), color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)
         }
 
         if (!future) {
             if (log.isEmpty) {
-                Text("Sin anotaciones.", color = C.Muted, fontSize = 14.sp)
+                Text(stringResource(R.string.cal_no_log), color = C.Muted, fontSize = 14.sp)
             } else {
+                val ctx = LocalContext.current
                 val parts = buildList {
-                    if (log.flow > 0) add("Sangrado ${FLOW_LABELS[log.flow].lowercase()}")
-                    if (log.products.isNotEmpty()) add("Usaste: ${log.products.joinToString(", ").lowercase()}")
+                    if (log.flow > 0) add(ctx.getString(R.string.cal_log_flow, ctx.getString(FLOW_LABELS[log.flow]).lowercase()))
+                    if (log.products.isNotEmpty()) add(ctx.getString(R.string.cal_log_products, log.products.joinToString(", ").lowercase()))
                     if (log.symptoms.isNotEmpty()) add(log.symptoms.joinToString(", "))
-                    log.mood?.let { add("Ánimo: ${MOOD_LABELS[it].lowercase()}") }
+                    log.mood?.let { add(ctx.getString(R.string.cal_log_mood, ctx.getString(MOOD_LABELS[it]).lowercase())) }
                     if (log.feelings.isNotEmpty()) add(log.feelings.joinToString(", ").lowercase())
-                    log.pain?.let { add("Dolor $it/10") }
+                    log.pain?.let { add(ctx.getString(R.string.cal_log_pain, it)) }
                     if (log.painAreas.isNotEmpty()) add(log.painAreas.joinToString(", "))
-                    if (log.limited) add("limitó tus actividades")
-                    log.sex?.let { add("Relación sexual: ${it.lowercase()}") }
+                    if (log.limited) add(ctx.getString(R.string.cal_log_limited))
+                    log.sex?.let { add(ctx.getString(R.string.cal_log_sex, it.lowercase())) }
                 }
                 if (parts.isNotEmpty()) Text(parts.joinToString(" · "), fontSize = 15.sp, lineHeight = 21.sp)
-                if (log.note.isNotBlank()) Text("“${log.note}”", color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)
+                if (log.note.isNotBlank()) Text(stringResource(R.string.cal_log_note, log.note), color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp)
             }
             Spacer(Modifier.height(4.dp))
             options.primary?.let { action ->
-                PrimaryButton(action.label(date, today, options), { onAction(action, date) })
+                PrimaryButton(stringResource(action.label(date, today, options)), { onAction(action, date) })
             }
-            SecondaryButton(if (log.isEmpty) "Anotar este día" else "Editar anotación", { onLog(date) }, height = 48.dp)
+            SecondaryButton(stringResource(if (log.isEmpty) R.string.cal_log_add else R.string.cal_log_edit), { onLog(date) }, height = 48.dp)
             options.secondary.forEach { action ->
                 TextButton({ onAction(action, date) }, Modifier.fillMaxWidth()) {
                     Text(
-                        action.label(date, today, options),
+                        stringResource(action.label(date, today, options)),
                         color = if (action == PeriodAction.REMOVE) C.RedText else C.Soft,
                         fontSize = 14.sp,
                     )
@@ -360,15 +378,15 @@ private fun DayCard(
 @Composable
 private fun StatsRow(p: Prediction) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Stat("Ciclo promedio", Fmt.days(p.stats.cycleLength), C.Text, Modifier.weight(1f))
-        Stat("Regla promedio", Fmt.days(p.stats.periodLength), C.Text, Modifier.weight(1f))
+        Stat(stringResource(R.string.cal_avg_cycle), Fmt.days(p.stats.cycleLength), C.Text, Modifier.weight(1f))
+        Stat(stringResource(R.string.cal_avg_period), Fmt.days(p.stats.periodLength), C.Text, Modifier.weight(1f))
         // A date already in the past is not a "next period": say it is late, or say nothing once lapsed.
         val next = when {
             p.lapsed -> "—"
-            p.lateDays > 0 -> "Retraso"
+            p.lateDays > 0 -> stringResource(R.string.hoy_ring_late)
             else -> p.nextStart?.let { Fmt.short(it) } ?: "—"
         }
-        Stat("Próxima regla", next, C.RedText, Modifier.weight(1f))
+        Stat(stringResource(R.string.cal_next_period), next, C.RedText, Modifier.weight(1f))
     }
 }
 

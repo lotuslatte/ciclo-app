@@ -95,4 +95,57 @@
     <string name="hoy_ring_late">Retraso</string>
     <string name="common_done">Listo</string>
     <string name="hoy_picker_title">¿Qué día empezó tu regla?</string>
+    <!-- Flow and mood labels (log sheet and calendar) -->
+    <string name="flow_none">Nada</string>
+    <string name="flow_light">Ligero</string>
+    <string name="flow_medium">Medio</string>
+    <string name="flow_heavy">Abundante</string>
+    <string name="mood_very_bad">Muy mal</string>
+    <string name="mood_bad">Mal</string>
+    <string name="mood_normal">Normal</string>
+    <string name="mood_good">Bien</string>
+    <string name="mood_great">Genial</string>
+    <!-- Calendar screen -->
+    <string name="cal_prev_month">Mes anterior</string>
+    <string name="cal_next_month">Mes siguiente</string>
+    <string name="cal_tap_day">Toca un día para ver sus opciones.</string>
+    <string name="cal_day_click_label">ver opciones</string>
+    <string name="cal_a11y_today">hoy</string>
+    <string name="cal_a11y_period">regla</string>
+    <string name="cal_a11y_predicted">regla prevista</string>
+    <string name="cal_a11y_ovulation">ovulación estimada</string>
+    <string name="cal_a11y_fertile">día fértil estimado</string>
+    <string name="cal_a11y_logged">con anotación</string>
+    <string name="cal_a11y_selected">seleccionado</string>
+    <string name="cal_legend_period">Regla</string>
+    <string name="cal_legend_predicted">Regla prevista</string>
+    <string name="cal_legend_fertile">Días fértiles (estimado)</string>
+    <string name="cal_legend_ovulation">Ovulación (estimada)</string>
+    <string name="cal_legend_logged">Día con anotación</string>
+    <string name="cal_phase_day">Fase %1$s · día %2$d del ciclo</string>
+    <string name="cal_phase_day_estimated">Fase %1$s · día %2$d del ciclo (estimado)</string>
+    <string name="cal_kind_fertile">Día fértil (estimado)</string>
+    <string name="cal_period_day">Día de regla.</string>
+    <string name="cal_no_log">Sin anotaciones.</string>
+    <string name="cal_log_flow">Sangrado %1$s</string>
+    <string name="cal_log_products">Usaste: %1$s</string>
+    <string name="cal_log_mood">Ánimo: %1$s</string>
+    <string name="cal_log_pain">Dolor %1$d/10</string>
+    <string name="cal_log_limited">limitó tus actividades</string>
+    <string name="cal_log_sex">Relación sexual: %1$s</string>
+    <string name="cal_log_note">“%1$s”</string>
+    <string name="cal_log_add">Anotar este día</string>
+    <string name="cal_log_edit">Editar anotación</string>
+    <string name="cal_avg_cycle">Ciclo promedio</string>
+    <string name="cal_avg_period">Regla promedio</string>
+    <string name="cal_next_period">Próxima regla</string>
+    <string-array name="cal_weekday_initials">
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
 </resources>
