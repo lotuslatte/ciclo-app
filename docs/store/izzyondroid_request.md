@@ -13,4 +13,4 @@ Title: Ciclo (pe.favio.ciclo): offline menstrual cycle tracker
 
 Description: Ciclo records periods and symptoms and estimates the next dates from the person's own cycles. Everything stays in one file in app-private storage; backups and a PDF summary leave the device only when exported.
 
-Before filing: a release tagged after the GPL licence commit must exist (v1.4), because the request points at a release APK. F-Droid proper can follow later; it builds from source and will need the build to work without the signing secrets, which the Gradle file already allows (it falls back to the debug key).
+Before filing: a release tagged after the GPL licence commit must exist (v1.5), because the request points at a release APK. F-Droid proper can follow later; it builds from source and will need the build to work without the signing secrets, which the Gradle file already allows (it falls back to the debug key).
