@@ -33,12 +33,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
+import pe.favio.ciclo.R
 import pe.favio.ciclo.content.FLAGS_ADVICE
 import pe.favio.ciclo.content.PhaseContent
 import pe.favio.ciclo.content.text
@@ -87,11 +89,11 @@ fun HoyScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(Fmt.full(today), color = C.Muted, fontSize = 14.sp)
-                ScreenTitle("Hoy")
+                ScreenTitle(stringResource(R.string.tab_hoy))
             }
             if (p.hasData && (info.kind == DayKind.FERTILE || info.kind == DayKind.OVULATION)) {
                 Text(
-                    if (info.kind == DayKind.OVULATION) "Ovulación" else "Días fértiles",
+                    stringResource(if (info.kind == DayKind.OVULATION) R.string.hoy_ovulation else R.string.hoy_fertile),
                     Modifier
                         .clip(RoundedCornerShape(50))
                         .background(C.Lav)
@@ -106,55 +108,56 @@ fun HoyScreen(
 
         if (!p.hasData) {
             CCard {
-                Text("Marca tu regla", fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
+                Text(stringResource(R.string.hoy_mark_title), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
                 Text(
-                    "Para calcular tus fechas, Ciclo necesita saber cuándo empezó tu última regla.",
+                    stringResource(R.string.hoy_mark_body),
                     color = C.Soft, fontSize = 15.sp, lineHeight = 22.sp,
                 )
             }
-            PrimaryButton("Me llegó hoy", { onAction(PeriodAction.START_NEW, today) })
-            SecondaryButton("Empezó otro día", { picking = true })
+            PrimaryButton(stringResource(R.string.hoy_started_today), { onAction(PeriodAction.START_NEW, today) })
+            SecondaryButton(stringResource(R.string.hoy_started_other), { picking = true })
             Text(
-                "Si registras también las reglas anteriores (desde el Calendario), las predicciones serán más precisas.",
+                stringResource(R.string.hoy_mark_more),
                 color = C.Muted, fontSize = 13.sp, lineHeight = 19.sp,
             )
         } else {
+            val openCalendarLabel = stringResource(R.string.hoy_open_calendar)
             CycleRing(
                 p, today,
                 Modifier
                     .align(Alignment.CenterHorizontally)
                     .clip(CircleShape)
-                    .clickable(onClickLabel = "Abrir calendario", onClick = onOpenCalendar),
+                    .clickable(onClickLabel = openCalendarLabel, onClick = onOpenCalendar),
             )
             StatusBlock(p, today, info.kind == DayKind.PERIOD)
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 options.primary?.let { action ->
-                    PrimaryButton(action.label(today, today, options), { onAction(action, today) })
+                    PrimaryButton(stringResource(action.label(today, today, options)), { onAction(action, today) })
                 }
-                SecondaryButton("Anotar cómo me siento hoy", onLog)
+                SecondaryButton(stringResource(R.string.hoy_log_today), onLog)
                 if (p.periodAt(today) == null) {
                     TextButton({ picking = true }, Modifier.align(Alignment.CenterHorizontally)) {
-                        Text("Me llegó otro día", color = C.RedText, fontSize = 14.sp)
+                        Text(stringResource(R.string.hoy_came_other_day), color = C.RedText, fontSize = 14.sp)
                     }
                 }
             }
 
             if (p.stats.cyclesUsed == 0) {
                 Text(
-                    "Por ahora las fechas usan un ciclo de ${Fmt.days(p.stats.cycleLength)}. Con 2 reglas registradas empezarán a basarse en las tuyas.",
+                    stringResource(R.string.hoy_default_cycle, Fmt.days(p.stats.cycleLength)),
                     color = C.Muted, fontSize = 13.sp, lineHeight = 19.sp,
                 )
             } else if (p.stats.irregular && !p.lapsed) {
                 Text(
-                    "Tus ciclos varían bastante de uno a otro, así que toma las fechas como aproximadas.",
+                    stringResource(R.string.hoy_irregular),
                     color = C.Muted, fontSize = 13.sp, lineHeight = 19.sp,
                 )
             }
 
             if (flags.isNotEmpty()) {
                 CCard(bg = C.WarnBg, border = C.WarnBorder) {
-                    Kicker("A tener en cuenta", C.WarnText)
+                    Kicker(stringResource(R.string.hoy_flags_title), C.WarnText)
                     flags.forEach { Text("• " + it.text(), fontSize = 14.sp, lineHeight = 20.sp) }
                     Text(FLAGS_ADVICE, color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp)
                 }
@@ -163,19 +166,19 @@ fun HoyScreen(
             info.phase?.let { phase ->
                 val content = PhaseContent.of(phase)
                 CCard {
-                    Kicker("Fase ${content.name.lowercase()}", phase.textColor())
+                    Kicker(stringResource(R.string.learn_phase, content.name.lowercase()), phase.textColor())
                     Text(content.short, fontSize = 15.sp, lineHeight = 22.sp)
                     TextButton({ onLearn(phase) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                        Text("Ver consejos de esta fase", color = C.RedText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(stringResource(R.string.hoy_phase_tips), color = C.RedText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                 }
             }
 
-            SecondaryButton("Ver mis patrones e informe", onOpenStats)
+            SecondaryButton(stringResource(R.string.hoy_open_stats), onOpenStats)
 
             // The first place where estimated dates are shown, so the limits are stated here too.
             Text(
-                "Ciclo no es un dispositivo médico. Las fechas son estimaciones: no reemplazan una consulta y no sirven como método anticonceptivo.",
+                stringResource(R.string.hoy_disclaimer),
                 color = C.Muted, fontSize = 12.sp, lineHeight = 18.sp,
             )
         }
@@ -191,23 +194,27 @@ private fun StatusBlock(p: Prediction, today: LocalDate, inPeriod: Boolean) {
     val (lead, big, sub) = when {
         inPeriod -> {
             val start = p.periodAt(today)!!.start
-            Triple("Estás en el", "día ${java.time.temporal.ChronoUnit.DAYS.between(start, today) + 1} de tu regla", if (p.isOpen) "Cuando termine, toca «Terminó mi regla»." else "")
+            Triple(
+                stringResource(R.string.hoy_in_period_lead),
+                stringResource(R.string.hoy_in_period_big, (java.time.temporal.ChronoUnit.DAYS.between(start, today) + 1).toInt()),
+                if (p.isOpen) stringResource(R.string.hoy_in_period_sub) else "",
+            )
         }
         p.lapsed -> Triple(
-            "Tu última regla registrada empezó",
-            "hace ${Fmt.days(java.time.temporal.ChronoUnit.DAYS.between(p.lastStart ?: next, today).toInt())}",
-            "Pasó demasiado tiempo para estimar la siguiente. Si te llegó y no la marcaste, toca «Me llegó otro día». Si no te ha llegado y pudieras estar embarazada, considera hacerte una prueba.",
+            stringResource(R.string.hoy_lapsed_lead),
+            stringResource(R.string.hoy_lapsed_big, Fmt.days(java.time.temporal.ChronoUnit.DAYS.between(p.lastStart ?: next, today).toInt())),
+            stringResource(R.string.hoy_lapsed_sub),
         )
         p.lateDays > 0 -> Triple(
-            "Tu regla lleva", "${Fmt.days(p.lateDays)} de retraso",
-            "Los ciclos varían. Si pudieras estar embarazada, considera hacerte una prueba.",
+            stringResource(R.string.hoy_late_lead), stringResource(R.string.hoy_late_big, Fmt.days(p.lateDays)),
+            stringResource(R.string.hoy_late_sub),
         )
-        until == 0 -> Triple("Tu regla podría llegar", "hoy", "${Fmt.full(next)} · estimado")
+        until == 0 -> Triple(stringResource(R.string.hoy_today_lead), stringResource(R.string.hoy_today_big), stringResource(R.string.hoy_estimated, Fmt.full(next)))
         p.nextRange != null -> Triple(
-            "Tu regla llegaría en", Fmt.days(until),
-            "probablemente entre el ${Fmt.dayMonth(p.nextRange!!.start)} y el ${Fmt.dayMonth(p.nextRange!!.end)}",
+            stringResource(R.string.hoy_next_lead), Fmt.days(until),
+            stringResource(R.string.hoy_next_range, Fmt.dayMonth(p.nextRange!!.start), Fmt.dayMonth(p.nextRange!!.end)),
         )
-        else -> Triple("Tu regla llegaría en", Fmt.days(until), "${Fmt.full(next)} · estimado")
+        else -> Triple(stringResource(R.string.hoy_next_lead), Fmt.days(until), stringResource(R.string.hoy_estimated, Fmt.full(next)))
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(lead, color = C.Muted, fontSize = 15.sp)
@@ -250,13 +257,13 @@ private fun CycleRing(p: Prediction, today: LocalDate, modifier: Modifier = Modi
             drawCircle(C.Bg, radius = 13.dp.toPx(), center = c, style = Stroke(3.dp.toPx()))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Día", color = C.Muted, fontSize = 14.sp)
+            Text(stringResource(R.string.hoy_ring_day), color = C.Muted, fontSize = 14.sp)
             Text("$day", fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 72.sp, lineHeight = 72.sp)
             val phase = info.phase
             if (p.lateDays > 0) {
-                Text("Retraso", color = C.RedText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.hoy_ring_late), color = C.RedText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             } else if (phase != null) {
-                Text("Fase ${PhaseContent.of(phase).name.lowercase()}", color = phase.textColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.learn_phase, PhaseContent.of(phase).name.lowercase()), color = phase.textColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -287,13 +294,13 @@ fun PastDatePicker(today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () 
             TextButton({
                 state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 onDismiss()
-            }) { Text("Listo", color = C.RedText) }
+            }) { Text(stringResource(R.string.common_done), color = C.RedText) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Cancelar", color = C.Muted) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.common_cancel), color = C.Muted) } },
         colors = colors,
     ) {
         DatePicker(state, colors = colors, title = {
-            Text("¿Qué día empezó tu regla?", Modifier.padding(start = 24.dp, top = 16.dp, end = 12.dp), color = C.Muted)
+            Text(stringResource(R.string.hoy_picker_title), Modifier.padding(start = 24.dp, top = 16.dp, end = 12.dp), color = C.Muted)
         })
     }
 }
