@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -103,7 +104,7 @@ fun AjustesScreen(
     }
 
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) Toast.makeText(ctx, "Sin permiso de notificaciones no podremos avisarte.", Toast.LENGTH_LONG).show()
+        if (!granted) Toast.makeText(ctx, ctx.getString(R.string.ajustes_no_notif_permission), Toast.LENGTH_LONG).show()
     }
     fun ensureNotifPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -117,8 +118,8 @@ fun AjustesScreen(
             ctx.contentResolver.openOutputStream(uri, "wt")!!.use {
                 it.write(BackupCodec.encode(data, LocalDateTime.now().withNano(0).toString()).encodeToByteArray())
             }
-        }.onSuccess { Toast.makeText(ctx, "Respaldo guardado", Toast.LENGTH_SHORT).show() }
-            .onFailure { Toast.makeText(ctx, "No se pudo guardar el respaldo", Toast.LENGTH_LONG).show() }
+        }.onSuccess { Toast.makeText(ctx, ctx.getString(R.string.ajustes_backup_saved), Toast.LENGTH_SHORT).show() }
+            .onFailure { Toast.makeText(ctx, ctx.getString(R.string.ajustes_backup_failed), Toast.LENGTH_LONG).show() }
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -126,7 +127,7 @@ fun AjustesScreen(
             val text = ctx.contentResolver.openInputStream(uri)!!.use { BackupCodec.readText(it) }
             BackupCodec.decode(text)
         }.onSuccess { pendingImport = it }
-            .onFailure { Toast.makeText(ctx, it.message ?: "Archivo no válido", Toast.LENGTH_LONG).show() }
+            .onFailure { Toast.makeText(ctx, it.message ?: ctx.getString(R.string.ajustes_invalid_file), Toast.LENGTH_LONG).show() }
     }
 
     Column(
@@ -136,7 +137,7 @@ fun AjustesScreen(
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("Ajustes")
+        ScreenTitle(stringResource(R.string.tab_ajustes))
 
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.OkBg).padding(horizontal = 14.dp, vertical = 12.dp),
@@ -144,30 +145,34 @@ fun AjustesScreen(
         ) {
             Icon(painterResource(R.drawable.ic_lock), null, tint = C.OkText, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Sin internet. Tus datos se guardan solo en este teléfono.", color = C.OkText, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.ajustes_offline), color = C.OkText, fontSize = 14.sp, lineHeight = 20.sp)
         }
 
-        Section("Comentarios")
+        Section(stringResource(R.string.ajustes_feedback))
         Group {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Cuéntanos qué te gusta, qué te confunde o qué falla.",
+                    stringResource(R.string.ajustes_feedback_body),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
-                SecondaryButton("Enviar comentarios", { launch(BetaSupport.feedbackIntent()) }, height = 48.dp)
+                SecondaryButton(stringResource(R.string.ajustes_send_feedback), { launch(BetaSupport.feedbackIntent()) }, height = 48.dp)
                 crashLog?.let { log ->
-                    Text("La app se cerró por un error. Puedes enviarnos el detalle técnico (no incluye tus datos).", color = C.WarnText, fontSize = 13.sp, lineHeight = 19.sp)
+                    Text(stringResource(R.string.ajustes_crash_body), color = C.WarnText, fontSize = 13.sp, lineHeight = 19.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SecondaryButton("Enviar reporte de error", { launch(BetaSupport.errorReportIntent(log)) }, Modifier.weight(1f), height = 48.dp)
-                        TextButton({ BetaSupport.clearCrashLog(ctx); crashLog = null }) { Text("Borrar", color = C.Muted) }
+                        SecondaryButton(stringResource(R.string.ajustes_send_crash), { launch(BetaSupport.errorReportIntent(log)) }, Modifier.weight(1f), height = 48.dp)
+                        TextButton({ BetaSupport.clearCrashLog(ctx); crashLog = null }) { Text(stringResource(R.string.common_delete), color = C.Muted) }
                     }
                 }
             }
         }
 
-        Section("Recordatorios")
+        Section(stringResource(R.string.ajustes_reminders))
         Group {
-            SwitchRow("Aviso antes de la regla", if (s.remindPeriod) "${Fmt.days(s.remindDaysBefore)} antes" else null, s.remindPeriod) { on ->
+            SwitchRow(
+                stringResource(R.string.ajustes_remind_period),
+                if (s.remindPeriod) stringResource(R.string.ajustes_remind_before, Fmt.days(s.remindDaysBefore)) else null,
+                s.remindPeriod,
+            ) { on ->
                 if (on) ensureNotifPermission()
                 onSettings { it.copy(remindPeriod = on) }
             }
@@ -186,7 +191,7 @@ fun AjustesScreen(
                 }
             }
             HorizontalDivider(color = C.Divider)
-            SwitchRow("Aviso de días fértiles", null, s.remindFertile) { on ->
+            SwitchRow(stringResource(R.string.ajustes_remind_fertile), null, s.remindFertile) { on ->
                 if (on) ensureNotifPermission()
                 onSettings { it.copy(remindFertile = on) }
             }
@@ -195,31 +200,31 @@ fun AjustesScreen(
                 {
                     ensureNotifPermission()
                     if (Reminders.canNotify(ctx)) {
-                        Reminders.show(ctx, 99, "Ciclo", "Así se verán tus recordatorios.")
+                        Reminders.show(ctx, 99, ctx.getString(R.string.app_name), ctx.getString(R.string.ajustes_test_notif_body))
                     } else {
-                        Toast.makeText(ctx, "Activa las notificaciones de Ciclo en los ajustes del teléfono.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, ctx.getString(R.string.ajustes_enable_notif), Toast.LENGTH_LONG).show()
                     }
                 },
                 Modifier.padding(horizontal = 4.dp),
-            ) { Text("Probar notificación", color = C.RedText) }
+            ) { Text(stringResource(R.string.ajustes_test_notif), color = C.RedText) }
         }
 
-        Section("Mi ciclo")
+        Section(stringResource(R.string.ajustes_my_cycle))
         Group {
             StepperRow(
-                "Duración del ciclo",
-                if (p.stats.cyclesUsed > 0) "Usando tu promedio: ${Fmt.days(p.stats.cycleLength)}" else "Se usa hasta que registres 2 reglas",
+                stringResource(R.string.ajustes_cycle_length),
+                if (p.stats.cyclesUsed > 0) stringResource(R.string.ajustes_cycle_average, Fmt.days(p.stats.cycleLength)) else stringResource(R.string.ajustes_cycle_default),
                 s.defaultCycle, 21..45,
             ) { v -> onSettings { it.copy(defaultCycle = v) } }
             HorizontalDivider(color = C.Divider)
-            StepperRow("Duración de la regla", "Se ajusta sola con tus registros", s.defaultPeriod, 2..10) { v ->
+            StepperRow(stringResource(R.string.ajustes_period_length), stringResource(R.string.ajustes_period_auto), s.defaultPeriod, 2..10) { v ->
                 onSettings { it.copy(defaultPeriod = v) }
             }
             HorizontalDivider(color = C.Divider)
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column {
-                    Text("Método anticonceptivo", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    Text("Aparece en el informe para tu médico. Toca otra vez para quitarlo.", color = C.Muted, fontSize = 13.sp)
+                    Text(stringResource(R.string.ajustes_method), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.ajustes_method_hint), color = C.Muted, fontSize = 13.sp)
                 }
                 OptionChips(
                     Catalog.METHODS, setOfNotNull(s.contraception),
@@ -227,51 +232,51 @@ fun AjustesScreen(
                 )
                 if (Catalog.isHormonal(s.contraception)) {
                     Text(
-                        "Con un método hormonal, los días fértiles estimados se siguen mostrando, con un aviso de que no indican cuándo hay riesgo de embarazo.",
+                        stringResource(R.string.ajustes_method_hormonal),
                         color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp,
                     )
                 }
             }
         }
 
-        Section("Privacidad")
+        Section(stringResource(R.string.ajustes_privacy))
         Group {
-            SwitchRow("Bloquear con PIN", "Se pide al abrir la app", s.pinEnabled) { on ->
+            SwitchRow(stringResource(R.string.ajustes_pin), stringResource(R.string.ajustes_pin_hint), s.pinEnabled) { on ->
                 pinDialog = if (on) PinMode.CREATE else PinMode.REMOVE
             }
             HorizontalDivider(color = C.Divider)
-            TextButton(onShowPrivacy, Modifier.padding(horizontal = 4.dp)) { Text("Política de privacidad", color = C.RedText) }
+            TextButton(onShowPrivacy, Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.privacy_title), color = C.RedText) }
         }
 
-        Section("Informe para tu médico")
+        Section(stringResource(R.string.ajustes_report))
         Group {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Un PDF con tus ciclos, reglas, dolor y síntomas para llevar a tu consulta.",
+                    stringResource(R.string.ajustes_report_body),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
-                SecondaryButton("Crear informe PDF", { report = true }, height = 48.dp)
+                SecondaryButton(stringResource(R.string.ajustes_report_create), { report = true }, height = 48.dp)
             }
         }
 
-        Section("Copia de seguridad")
+        Section(stringResource(R.string.ajustes_backup))
         Group {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Guarda un archivo con tus datos para no perderlos si cambias de teléfono. El archivo no incluye tu PIN y no está cifrado: quien lo abra puede leerlo, así que guárdalo en un lugar privado.",
+                    stringResource(R.string.ajustes_backup_body),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
                 Text(
-                    "Además, la app guarda sola una copia diaria de los últimos ${Store.KEEP_COPIES} días.",
+                    stringResource(R.string.ajustes_backup_auto, Store.KEEP_COPIES),
                     color = C.Muted, fontSize = 13.sp, lineHeight = 19.sp,
                 )
-                TextButton({ copies = copyDates() }) { Text("Restaurar una copia automática", color = C.RedText) }
+                TextButton({ copies = copyDates() }) { Text(stringResource(R.string.ajustes_restore_auto), color = C.RedText) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton("Exportar", {
+                    SecondaryButton(stringResource(R.string.ajustes_export), {
                         LockGuard.skipNext()
                         exporter.launch("ciclo-respaldo-$today.json")
                     }, Modifier.weight(1f), height = 48.dp)
-                    SecondaryButton("Importar", {
+                    SecondaryButton(stringResource(R.string.ajustes_import), {
                         LockGuard.skipNext()
                         importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }, Modifier.weight(1f), height = 48.dp)
@@ -279,24 +284,24 @@ fun AjustesScreen(
             }
         }
 
-        Section("Ayuda")
+        Section(stringResource(R.string.ajustes_help))
         Group {
-            TextButton(onShowGuide, Modifier.padding(horizontal = 4.dp)) { Text("Ver guía de uso", color = C.RedText) }
+            TextButton(onShowGuide, Modifier.padding(horizontal = 4.dp)) { Text(stringResource(R.string.ajustes_show_guide), color = C.RedText) }
         }
 
-        TextButton({ confirmWipe = true }) { Text("Borrar todos mis datos", color = C.RedText) }
+        TextButton({ confirmWipe = true }) { Text(stringResource(R.string.ajustes_wipe), color = C.RedText) }
 
         Text(
-            "Esta app estima fechas y no sirve como método anticonceptivo. La información es educativa y no reemplaza la consulta médica.",
+            stringResource(R.string.ajustes_disclaimer),
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.WarnBg).padding(horizontal = 14.dp, vertical = 12.dp),
             color = C.WarnText, fontSize = 13.sp, lineHeight = 19.sp,
         )
-        Text("Ciclo · versión ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth(), color = C.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.ajustes_version, BuildConfig.VERSION_NAME), Modifier.fillMaxWidth(), color = C.Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
         TextButton(
             { launch(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AUTHOR_URL))) },
             Modifier.fillMaxWidth(),
         ) {
-            Text("Creado por Favio Samillan", color = C.RedText, fontSize = 13.sp, textDecoration = TextDecoration.Underline)
+            Text(stringResource(R.string.ajustes_author), color = C.RedText, fontSize = 13.sp, textDecoration = TextDecoration.Underline)
         }
     }
 
@@ -316,14 +321,14 @@ fun AjustesScreen(
         AlertDialog(
             onDismissRequest = { pendingImport = null },
             containerColor = C.Surface,
-            title = { Text("¿Reemplazar tus datos?") },
-            text = { Text("Se reemplazarán tus datos actuales por los del respaldo: ${b.periods.size} reglas y ${b.logs.size} días anotados.") },
+            title = { Text(stringResource(R.string.ajustes_import_title)) },
+            text = { Text(stringResource(R.string.ajustes_import_body, b.periods.size, b.logs.size)) },
             confirmButton = {
-                TextButton({ onRestore(b); pendingImport = null; Toast.makeText(ctx, "Datos restaurados", Toast.LENGTH_SHORT).show() }) {
-                    Text("Reemplazar", color = C.RedText)
+                TextButton({ onRestore(b); pendingImport = null; Toast.makeText(ctx, ctx.getString(R.string.ajustes_restored), Toast.LENGTH_SHORT).show() }) {
+                    Text(stringResource(R.string.ajustes_replace), color = C.RedText)
                 }
             },
-            dismissButton = { TextButton({ pendingImport = null }) { Text("Cancelar", color = C.Muted) } },
+            dismissButton = { TextButton({ pendingImport = null }) { Text(stringResource(R.string.common_cancel), color = C.Muted) } },
         )
     }
 
@@ -334,13 +339,13 @@ fun AjustesScreen(
         AlertDialog(
             onDismissRequest = { copies = null },
             containerColor = C.Surface,
-            title = { Text("Restaurar copia automática") },
+            title = { Text(stringResource(R.string.ajustes_copies_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (dates.isEmpty()) {
-                        Text("Todavía no hay copias. Se crea una cada día que usas la app.")
+                        Text(stringResource(R.string.ajustes_copies_none))
                     } else {
-                        Text("Tus datos actuales se reemplazarán por los de la copia elegida.", color = C.Soft, fontSize = 14.sp)
+                        Text(stringResource(R.string.ajustes_copies_body), color = C.Soft, fontSize = 14.sp)
                         dates.forEach { d ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp),
@@ -357,12 +362,12 @@ fun AjustesScreen(
                 if (dates.isNotEmpty()) {
                     TextButton({
                         val ok = chosen?.let(onRestoreCopy) ?: false
-                        Toast.makeText(ctx, if (ok) "Copia restaurada" else "No se pudo leer esa copia", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, ctx.getString(if (ok) R.string.ajustes_copy_restored else R.string.ajustes_copy_failed), Toast.LENGTH_SHORT).show()
                         copies = null
-                    }) { Text("Restaurar", color = C.RedText) }
+                    }) { Text(stringResource(R.string.ajustes_restore), color = C.RedText) }
                 }
             },
-            dismissButton = { TextButton({ copies = null }) { Text("Cancelar", color = C.Muted) } },
+            dismissButton = { TextButton({ copies = null }) { Text(stringResource(R.string.common_cancel), color = C.Muted) } },
         )
     }
 
@@ -370,8 +375,8 @@ fun AjustesScreen(
         AlertDialog(
             onDismissRequest = { confirmWipe = false },
             containerColor = C.Surface,
-            title = { Text("¿Borrar todo?") },
-            text = { Text("Se borrarán de este teléfono todas tus reglas, anotaciones y ajustes, junto con las copias automáticas. Si no exportaste un respaldo, no se podrán recuperar.") },
+            title = { Text(stringResource(R.string.ajustes_wipe_title)) },
+            text = { Text(stringResource(R.string.ajustes_wipe_body)) },
             confirmButton = {
                 TextButton({
                     onWipe()
@@ -381,9 +386,9 @@ fun AjustesScreen(
                     DoctorReport.clearCache(ctx)
                     Reminders.forget(ctx)
                     confirmWipe = false
-                }) { Text("Borrar", color = C.RedText) }
+                }) { Text(stringResource(R.string.common_delete), color = C.RedText) }
             },
-            dismissButton = { TextButton({ confirmWipe = false }) { Text("Cancelar", color = C.Muted) } },
+            dismissButton = { TextButton({ confirmWipe = false }) { Text(stringResource(R.string.common_cancel), color = C.Muted) } },
         )
     }
 }
@@ -436,9 +441,11 @@ internal fun StepperRow(title: String, sub: String, value: Int, range: IntRange,
             Text(sub, color = C.Muted, fontSize = 13.sp)
         }
         val colors = IconButtonDefaults.iconButtonColors(containerColor = C.Bg, contentColor = C.Text)
+        val decreaseLabel = stringResource(R.string.ajustes_decrease, title)
+        val increaseLabel = stringResource(R.string.ajustes_increase, title)
         IconButton(
             { onChange((value - 1).coerceIn(range)) },
-            Modifier.semantics { contentDescription = "Disminuir: $title" },
+            Modifier.semantics { contentDescription = decreaseLabel },
             colors = colors, enabled = enabled && value > range.first,
         ) {
             Text("−", fontSize = 20.sp)
@@ -446,7 +453,7 @@ internal fun StepperRow(title: String, sub: String, value: Int, range: IntRange,
         Text("$value", Modifier.width(36.dp), color = if (enabled) C.RedText else C.Faint, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         IconButton(
             { onChange((value + 1).coerceIn(range)) },
-            Modifier.semantics { contentDescription = "Aumentar: $title" },
+            Modifier.semantics { contentDescription = increaseLabel },
             colors = colors, enabled = enabled && value < range.last,
         ) {
             Text("+", fontSize = 20.sp)
@@ -462,7 +469,7 @@ enum class PinMode { CREATE, REMOVE }
 private fun PinDialog(mode: PinMode, verify: (String) -> Boolean, onDone: (String?) -> Unit, onDismiss: () -> Unit) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = C.Bg, unfocusedContainerColor = C.Bg,
         focusedBorderColor = C.RedText, unfocusedBorderColor = C.BorderStrong, cursorColor = C.RedText,
@@ -472,41 +479,40 @@ private fun PinDialog(mode: PinMode, verify: (String) -> Boolean, onDone: (Strin
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = C.Surface,
-        title = { Text(if (mode == PinMode.CREATE) "Crea tu PIN" else "Quitar el PIN") },
+        title = { Text(stringResource(if (mode == PinMode.CREATE) R.string.pin_create_title else R.string.pin_remove_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    if (mode == PinMode.CREATE) "4 números. Si lo olvidas, tendrás que borrar los datos de la app para volver a entrar."
-                    else "Escribe tu PIN actual.",
+                    stringResource(if (mode == PinMode.CREATE) R.string.pin_create_body else R.string.pin_remove_body),
                     color = C.Soft, fontSize = 14.sp,
                 )
                 OutlinedTextField(
                     first, { first = digits(it); error = null },
-                    label = { Text(if (mode == PinMode.CREATE) "PIN" else "PIN actual") },
+                    label = { Text(stringResource(if (mode == PinMode.CREATE) R.string.pin_label else R.string.pin_current_label)) },
                     singleLine = true, visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = fieldColors,
                 )
                 if (mode == PinMode.CREATE) {
                     OutlinedTextField(
                         second, { second = digits(it); error = null },
-                        label = { Text("Repite el PIN") },
+                        label = { Text(stringResource(R.string.pin_repeat_label)) },
                         singleLine = true, visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = fieldColors,
                     )
                 }
-                error?.let { Text(it, color = C.RedText, fontSize = 13.sp) }
+                error?.let { Text(stringResource(it), color = C.RedText, fontSize = 13.sp) }
             }
         },
         confirmButton = {
             TextButton({
                 when {
-                    first.length != Pin.LENGTH -> error = "El PIN debe tener 4 números"
-                    mode == PinMode.CREATE && first != second -> error = "Los PIN no coinciden"
-                    mode == PinMode.REMOVE && !verify(first) -> error = "PIN incorrecto"
+                    first.length != Pin.LENGTH -> error = R.string.pin_error_length
+                    mode == PinMode.CREATE && first != second -> error = R.string.pin_error_mismatch
+                    mode == PinMode.REMOVE && !verify(first) -> error = R.string.pin_error_wrong
                     else -> onDone(first)
                 }
-            }) { Text("Listo", color = C.RedText) }
+            }) { Text(stringResource(R.string.common_done), color = C.RedText) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Cancelar", color = C.Muted) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.common_cancel), color = C.Muted) } },
     )
 }
