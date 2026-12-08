@@ -5,7 +5,7 @@ Title: Ciclo (pe.favio.ciclo): offline menstrual cycle tracker
 - Source code: https://github.com/lotuslatte/ciclo-app
 - Licence: GPL-3.0-or-later
 - APK: attached to GitHub releases as `ciclo.apk`, signed with the developer key, built by GitHub Actions from the tagged commit
-- Size: about 1.7 MB
+- Size: about 1.9 MB
 - Permissions: POST_NOTIFICATIONS only. The manifest removes INTERNET and the CI fails if the APK requests it.
 - No proprietary libraries, no trackers, no ads, no network access. Dependencies: AndroidX (Compose, WorkManager), kotlinx-serialization.
 - Metadata: `fastlane/metadata/android/` (es-PE, es-419)

@@ -32,7 +32,7 @@ Copia de `listing_es.md` el nombre, la descripción breve y la completa. Sube `i
 
 ## 5. Prueba interna (el mismo día)
 
-1. Descarga `ciclo.aab` de la Release v1.5 en GitHub (o de la versión más reciente).
+1. En GitHub Actions abre la corrida de la etiqueta v1.5 (build-apk n.º 17), descarga el artefacto `ciclo-aab` y descomprime el `.aab`.
 2. Pruebas, «Prueba interna», crea una versión y sube el `.aab`. Agrega tu correo como tester e instálala desde el enlace. Sirve para ver que la subida y la firma funcionan.
 
 ## 6. Prueba cerrada: 12 personas, 14 días
