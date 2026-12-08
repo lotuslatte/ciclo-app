@@ -25,7 +25,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import pe.favio.ciclo.R
 import pe.favio.ciclo.data.AppData
@@ -44,11 +46,11 @@ import kotlinx.coroutines.launch
 import pe.favio.ciclo.ui.theme.C
 import java.time.LocalDate
 
-enum class Tab(val label: String, val icon: Int) {
-    HOY("Hoy", R.drawable.ic_tab_hoy),
-    CALENDARIO("Calendario", R.drawable.ic_tab_calendario),
-    APRENDE("Aprende", R.drawable.ic_tab_aprende),
-    AJUSTES("Ajustes", R.drawable.ic_tab_ajustes),
+enum class Tab(val label: Int, val icon: Int) {
+    HOY(R.string.tab_hoy, R.drawable.ic_tab_hoy),
+    CALENDARIO(R.string.tab_calendario, R.drawable.ic_tab_calendario),
+    APRENDE(R.string.tab_aprende, R.drawable.ic_tab_aprende),
+    AJUSTES(R.string.tab_ajustes, R.drawable.ic_tab_ajustes),
 }
 
 /** Every write to the store goes through here. */
@@ -121,6 +123,7 @@ fun CicloRoot(store: Store, data: AppData) {
     val currentPhase = p.info(today).phase
 
     val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showGuide by rememberSaveable { mutableStateOf(false) }
     var showStats by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +137,11 @@ fun CicloRoot(store: Store, data: AppData) {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             // Long (10 s): enough to react after deleting a period, also with a screen reader.
-            val r = snackbar.showSnackbar(action.doneMessage(), actionLabel = "Deshacer", duration = SnackbarDuration.Long)
+            val r = snackbar.showSnackbar(
+                context.getString(action.doneMessage()),
+                actionLabel = context.getString(R.string.common_undo),
+                duration = SnackbarDuration.Long,
+            )
             if (r == SnackbarResult.ActionPerformed) actions.undo()
         }
     }
@@ -144,10 +151,10 @@ fun CicloRoot(store: Store, data: AppData) {
         AlertDialog(
             onDismissRequest = {},
             containerColor = C.Surface,
-            title = { Text("Recuperamos tus datos") },
+            title = { Text(stringResource(R.string.root_recovered_title)) },
             text = { Text(msg) },
             confirmButton = {
-                TextButton({ store.clearLoadProblem(); loadProblem = null }) { Text("Entendido", color = C.RedText) }
+                TextButton({ store.clearLoadProblem(); loadProblem = null }) { Text(stringResource(R.string.common_got_it), color = C.RedText) }
             },
         )
     }
@@ -177,7 +184,7 @@ fun CicloRoot(store: Store, data: AppData) {
                         selected = tab == t,
                         onClick = { tab = t; showStats = false; showPrivacy = false },
                         icon = { Icon(painterResource(t.icon), null) },
-                        label = { Text(t.label) },
+                        label = { Text(stringResource(t.label)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = C.RedText,
                             selectedTextColor = C.RedText,

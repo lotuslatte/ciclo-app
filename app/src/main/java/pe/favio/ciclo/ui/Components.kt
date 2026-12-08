@@ -153,6 +153,7 @@ fun SourceLine(text: String) {
  * Shown next to the estimated fertile days and ovulation when the user's method is hormonal
  * (see [pe.favio.ciclo.data.Catalog.HORMONAL]); null otherwise.
  */
+@Composable
 fun hormonalNote(method: String?): String? =
     if (!pe.favio.ciclo.data.Catalog.isHormonal(method)) null
-    else "Usas un método hormonal (${method!!.lowercase()}). Con él, estos días estimados no indican cuándo hay riesgo de embarazo: tu protección depende del método, no de los días del ciclo."
+    else androidx.compose.ui.res.stringResource(pe.favio.ciclo.R.string.common_hormonal_note, method!!.lowercase())

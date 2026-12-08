@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -74,11 +75,12 @@ fun LockScreen(check: (String) -> Boolean, onUnlock: () -> Unit) {
     ) {
         Icon(painterResource(R.drawable.ic_lock), null, tint = C.RedText, modifier = Modifier.size(32.dp))
         Spacer(Modifier.height(12.dp))
-        Text("Ciclo", fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 34.sp)
-        Text(if (wrong) "PIN incorrecto, intenta de nuevo" else "Escribe tu PIN", color = if (wrong) C.RedText else C.Muted, fontSize = 15.sp)
+        Text(stringResource(R.string.app_name), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 34.sp)
+        Text(stringResource(if (wrong) R.string.lock_wrong else R.string.lock_prompt), color = if (wrong) C.RedText else C.Muted, fontSize = 15.sp)
         Spacer(Modifier.height(24.dp))
+        val progress = stringResource(R.string.lock_progress, pin.length, Pin.LENGTH)
         Row(
-            Modifier.semantics { contentDescription = "${pin.length} de ${Pin.LENGTH} números escritos" },
+            Modifier.semantics { contentDescription = progress },
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             repeat(Pin.LENGTH) { i ->
@@ -89,6 +91,7 @@ fun LockScreen(check: (String) -> Boolean, onUnlock: () -> Unit) {
             }
         }
         Spacer(Modifier.height(36.dp))
+        val deleteLabel = stringResource(R.string.common_delete_digit)
         val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "<"))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             rows.forEach { row ->
@@ -101,7 +104,7 @@ fun LockScreen(check: (String) -> Boolean, onUnlock: () -> Unit) {
                                 onClick = { press(key) },
                                 modifier = Modifier
                                     .size(76.dp)
-                                    .semantics { if (key == "<") contentDescription = "Borrar" },
+                                    .semantics { if (key == "<") contentDescription = deleteLabel },
                                 shape = CircleShape,
                                 color = C.Surface,
                                 contentColor = C.Text,

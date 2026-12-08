@@ -1,3 +1,52 @@
 <resources>
     <string name="app_name">Ciclo</string>
+    <!-- Period actions (PeriodLabels.kt) -->
+    <string name="period_start_today">Me llegó la regla</string>
+    <string name="period_start_day">Empezó mi regla este día</string>
+    <string name="period_end_single_day">Solo duró este día</string>
+    <string name="period_end_today">Terminó mi regla</string>
+    <string name="period_end_day">Terminó este día</string>
+    <string name="period_extend_today">Sigo con la regla hoy</string>
+    <string name="period_extend_day">Mi regla siguió hasta este día</string>
+    <string name="period_move_earlier">Mi regla empezó este día</string>
+    <string name="period_move_later">En realidad empezó este día</string>
+    <string name="period_exclude">No contar en las predicciones (manchado u otra causa)</string>
+    <string name="period_include">Volver a contar en las predicciones</string>
+    <string name="period_remove">Quitar esta regla</string>
+    <string name="period_done_start">Regla marcada</string>
+    <string name="period_done_remove">Regla eliminada</string>
+    <string name="period_done_exclude">Ya no cuenta en las predicciones</string>
+    <string name="period_done_include">Vuelve a contar en las predicciones</string>
+    <string name="period_done_other">Regla actualizada</string>
+    <string name="period_hint_future">Podrás marcar tu regla cuando llegue.</string>
+    <string name="period_hint_excluded">Este sangrado no cuenta en las predicciones.</string>
+    <string name="period_hint_first">Primer día de tu regla.</string>
+    <string name="period_hint_last">Último día de tu regla.</string>
+    <string name="period_hint_extend">Está justo después de una regla: puedes alargarla hasta aquí.</string>
+    <string name="period_hint_move">Está justo antes de una regla: puedes adelantar su inicio.</string>
+    <!-- Lock screen -->
+    <string name="lock_wrong">PIN incorrecto, intenta de nuevo</string>
+    <string name="lock_prompt">Escribe tu PIN</string>
+    <string name="lock_progress">%1$d de %2$d números escritos</string>
+    <string name="common_delete_digit">Borrar</string>
+    <!-- Navigation and shared -->
+    <string name="tab_hoy">Hoy</string>
+    <string name="tab_calendario">Calendario</string>
+    <string name="tab_aprende">Aprende</string>
+    <string name="tab_ajustes">Ajustes</string>
+    <string name="common_undo">Deshacer</string>
+    <string name="common_got_it">Entendido</string>
+    <string name="root_recovered_title">Recuperamos tus datos</string>
+    <!-- Shared components -->
+    <string name="common_hormonal_note">Usas un método hormonal (%1$s). Con él, estos días estimados no indican cuándo hay riesgo de embarazo: tu protección depende del método, no de los días del ciclo.</string>
+    <!-- Doctor report dialog -->
+    <string name="report_no_viewer">No hay una app para ver PDF. Usa «Compartir».</string>
+    <string name="report_failed">No se pudo crear el informe.</string>
+    <string name="report_title">Informe para tu médico</string>
+    <string name="report_body">Un PDF con tus ciclos, duración de las reglas, dolor, síntomas y la comparación con los rangos habituales. Se crea en tu teléfono; tú decides con quién compartirlo.</string>
+    <string name="report_period">Periodo</string>
+    <string name="report_months">%1$d meses</string>
+    <string name="common_share">Compartir</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="report_view">Ver</string>
 </resources>

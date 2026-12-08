@@ -22,10 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pe.favio.ciclo.LockGuard
+import pe.favio.ciclo.R
 import pe.favio.ciclo.data.AppData
 import pe.favio.ciclo.report.DoctorReport
 import pe.favio.ciclo.ui.theme.C
@@ -43,7 +45,7 @@ fun ReportDialog(data: AppData, today: LocalDate, onDismiss: () -> Unit) {
             LockGuard.skipNext()
             ctx.startActivity(if (share) DoctorReport.shareIntent(ctx, file) else DoctorReport.viewIntent(ctx, file))
         }.onFailure {
-            val msg = if (it is ActivityNotFoundException) "No hay una app para ver PDF. Usa «Compartir»." else "No se pudo crear el informe."
+            val msg = ctx.getString(if (it is ActivityNotFoundException) R.string.report_no_viewer else R.string.report_failed)
             Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
         }
     }
@@ -51,14 +53,14 @@ fun ReportDialog(data: AppData, today: LocalDate, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = C.Surface,
-        title = { Text("Informe para tu médico") },
+        title = { Text(stringResource(R.string.report_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Un PDF con tus ciclos, duración de las reglas, dolor, síntomas y la comparación con los rangos habituales. Se crea en tu teléfono; tú decides con quién compartirlo.",
+                    stringResource(R.string.report_body),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
-                Text("Periodo", color = C.Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.report_period), color = C.Muted, fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(3, 6, 12).forEach { m ->
                         val on = months == m
@@ -71,17 +73,17 @@ fun ReportDialog(data: AppData, today: LocalDate, onDismiss: () -> Unit) {
                             contentColor = if (on) C.RedLight else C.Text,
                             border = BorderStroke(1.5.dp, if (on) C.Red else C.BorderStrong),
                         ) {
-                            Box(contentAlignment = Alignment.Center) { Text("$m meses", fontWeight = FontWeight.Medium) }
+                            Box(contentAlignment = Alignment.Center) { Text(stringResource(R.string.report_months, m), fontWeight = FontWeight.Medium) }
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton({ run(share = true) }) { Text("Compartir", color = C.RedText) } },
+        confirmButton = { TextButton({ run(share = true) }) { Text(stringResource(R.string.common_share), color = C.RedText) } },
         dismissButton = {
             Row {
-                TextButton(onDismiss) { Text("Cancelar", color = C.Muted) }
-                TextButton({ run(share = false) }) { Text("Ver", color = C.RedText) }
+                TextButton(onDismiss) { Text(stringResource(R.string.common_cancel), color = C.Muted) }
+                TextButton({ run(share = false) }) { Text(stringResource(R.string.report_view), color = C.RedText) }
             }
         },
     )
