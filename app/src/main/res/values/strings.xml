@@ -49,4 +49,15 @@
     <string name="common_share">Compartir</string>
     <string name="common_cancel">Cancelar</string>
     <string name="report_view">Ver</string>
+    <!-- Privacy screen -->
+    <string name="common_back">Volver</string>
+    <string name="privacy_title">Política de privacidad</string>
+    <string name="privacy_since">Vigente desde el %1$s</string>
+    <string name="privacy_open_github">Abrir la página del proyecto en GitHub</string>
+    <!-- Learn screen -->
+    <string name="learn_intro">Información educativa basada en estudios científicos (ver las fuentes en cada consejo). No reemplaza la consulta con un profesional de salud.</string>
+    <string name="learn_phase">Fase %1$s</string>
+    <string name="learn_phase_current">Fase %1$s · tu fase actual</string>
+    <string name="learn_when_to_consult">Cuándo consultar a un profesional</string>
+    <string name="learn_footer">Información educativa. No reemplaza la consulta médica.</string>
 </resources>

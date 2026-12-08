@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -49,17 +50,17 @@ fun PrivacidadScreen(onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack, colors = IconButtonDefaults.iconButtonColors(containerColor = C.Surface, contentColor = C.Text)) {
-                Icon(painterResource(R.drawable.ic_chevron_left), "Volver")
+                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.common_back))
             }
             Spacer(Modifier.width(12.dp))
             // Smaller than the tab titles: the phrase is long and must fit on narrow phones.
             Text(
-                "Política de privacidad",
+                stringResource(R.string.privacy_title),
                 Modifier.semantics { heading() },
                 fontFamily = pe.favio.ciclo.ui.theme.Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp,
             )
         }
-        Text("Vigente desde el ${PrivacyPolicy.UPDATED}", color = C.Muted, fontSize = 13.sp)
+        Text(stringResource(R.string.privacy_since, PrivacyPolicy.UPDATED), color = C.Muted, fontSize = 13.sp)
 
         CCard(bg = C.OkBg, border = C.OkBg) {
             Text(PrivacyPolicy.SUMMARY, color = C.OkText, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
@@ -81,7 +82,7 @@ fun PrivacidadScreen(onBack: () -> Unit) {
             },
             Modifier.fillMaxWidth(),
         ) {
-            Text("Abrir la página del proyecto en GitHub", color = C.RedText, fontSize = 14.sp, textDecoration = TextDecoration.Underline)
+            Text(stringResource(R.string.privacy_open_github), color = C.RedText, fontSize = 14.sp, textDecoration = TextDecoration.Underline)
         }
         Text(
             PrivacyPolicy.ISSUES_URL,
