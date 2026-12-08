@@ -1,6 +1,6 @@
 # Publicar Ciclo en Google Play: paso a paso
 
-Estado al 17 de noviembre de 2026. Los textos de la ficha están en `listing_es.md`; los gráficos, en esta misma carpeta (`icon-512.png`, `feature-1024x500.png`).
+Estado al 7 de diciembre de 2026, con la versión 1.5. Los textos de la ficha están en `listing_es.md`; los gráficos, en esta misma carpeta (`icon-512.png`, `feature-1024x500.png`).
 
 ## 1. Crear la cuenta
 
@@ -28,11 +28,11 @@ Estado al 17 de noviembre de 2026. Los textos de la ficha están en `listing_es.
 
 ## 4. Ficha de la tienda
 
-Copia de `listing_es.md` el nombre, la descripción breve y la completa. Sube `icon-512.png`, `feature-1024x500.png` y al menos 4 capturas de teléfono (mejor 6): Hoy, Calendario, registro del día, Aprende, Ajustes con la sección de privacidad, y la política. Categoría: Salud y bienestar. Correo de contacto: uno que no te importe que sea público.
+Copia de `listing_es.md` el nombre, la descripción breve y la completa. Sube `icon-512.png`, `feature-1024x500.png` y al menos 4 capturas de teléfono (mejor 6): Hoy, Calendario, registro del día (con sentimientos y zona del dolor), Aprende, Ajustes con la sección de privacidad y el método anticonceptivo, y la política. Usa datos de prueba, no los tuyos. Categoría: Salud y bienestar. Correo de contacto: uno que no te importe que sea público.
 
 ## 5. Prueba interna (el mismo día)
 
-1. Descarga `ciclo-aab` desde la última corrida de GitHub Actions en `main` y descomprime el `.aab`.
+1. Descarga `ciclo.aab` de la Release v1.5 en GitHub (o de la versión más reciente).
 2. Pruebas, «Prueba interna», crea una versión y sube el `.aab`. Agrega tu correo como tester e instálala desde el enlace. Sirve para ver que la subida y la firma funcionan.
 
 ## 6. Prueba cerrada: 12 personas, 14 días
