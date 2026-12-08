@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -174,12 +175,12 @@ fun RegistroSheet(
                     fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 24.sp,
                 )
                 IconButton(::saveAndClose, colors = IconButtonDefaults.iconButtonColors(containerColor = C.Surface, contentColor = C.Text)) {
-                    Icon(painterResource(R.drawable.ic_close), "Cerrar")
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.common_close))
                 }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Sangrado")
+                Kicker(stringResource(R.string.registro_flow))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FLOW_LABELS.forEachIndexed { i, label ->
                         Choice(flow == i, { flow = i }, Modifier.weight(1f).heightIn(min = 56.dp)) {
@@ -187,7 +188,7 @@ fun RegistroSheet(
                                 if (i > 0) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                     repeat(i) { Drop(if (flow == i) Color.White else C.Red, 11.dp) }
                                 }
-                                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(label), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
@@ -203,13 +204,15 @@ fun RegistroSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Marcar como día de regla", color = C.RedLight, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.registro_mark_period), color = C.RedLight, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            when (markAction) {
-                                PeriodAction.EXTEND_END -> "Se sumará a tu regla anterior."
-                                PeriodAction.MOVE_START_EARLIER -> "Tu siguiente regla empezará este día."
-                                else -> "Empezará una regla este día."
-                            },
+                            stringResource(
+                                when (markAction) {
+                                    PeriodAction.EXTEND_END -> R.string.registro_mark_extend
+                                    PeriodAction.MOVE_START_EARLIER -> R.string.registro_mark_move
+                                    else -> R.string.registro_mark_start
+                                },
+                            ),
                             color = C.Soft, fontSize = 13.sp,
                         )
                     }
@@ -225,19 +228,19 @@ fun RegistroSheet(
 
             if (flow > 0) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Kicker("Productos")
+                    Kicker(stringResource(R.string.registro_products))
                     OptionChips(Catalog.PRODUCTS, productList.toSet(), { productList = productList.toggled(it) })
                 }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Síntomas")
+                Kicker(stringResource(R.string.registro_symptoms))
                 OptionChips(SYMPTOMS, symptoms, { symptomList = symptomList.toggled(it) })
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Dolor")
-                Text("0 = nada · 10 = el peor dolor imaginable", color = C.Muted, fontSize = 13.sp)
+                Kicker(stringResource(R.string.registro_pain))
+                Text(stringResource(R.string.registro_pain_scale), color = C.Muted, fontSize = 13.sp)
                 // 11 buttons of 48dp need about 570dp; phones get two rows so each stays easy to hit.
                 BoxWithConstraints {
                     val rows = if (maxWidth < 570.dp) listOf(0..5, 6..10) else listOf(0..10)
@@ -262,13 +265,13 @@ fun RegistroSheet(
                         }
                     }
                 }
-                Text("¿Dónde?", color = C.Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.registro_pain_where), color = C.Muted, fontSize = 13.sp)
                 OptionChips(
                     Catalog.PAIN_AREAS.keys.toList(), painAreaList.toSet(), { painAreaList = painAreaList.toggled(it) },
                     label = { Catalog.PAIN_AREAS.getValue(it) },
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Me impidió hacer mis actividades", Modifier.weight(1f), fontSize = 15.sp)
+                    Text(stringResource(R.string.registro_limited), Modifier.weight(1f), fontSize = 15.sp)
                     Switch(
                         limited, { limited = it },
                         colors = SwitchDefaults.colors(
@@ -280,7 +283,7 @@ fun RegistroSheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Ánimo")
+                Kicker(stringResource(R.string.registro_mood))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MOOD_LABELS.forEachIndexed { i, label ->
                         val on = mood == i
@@ -291,12 +294,12 @@ fun RegistroSheet(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 MoodFace(i, if (on) C.LavText else C.Muted)
-                                Text(label, fontSize = 11.sp, color = if (on) C.LavText else C.Muted)
+                                Text(stringResource(label), fontSize = 11.sp, color = if (on) C.LavText else C.Muted)
                             }
                         }
                     }
                 }
-                Text("¿Cómo te sentiste?", color = C.Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.registro_feelings), color = C.Muted, fontSize = 13.sp)
                 OptionChips(
                     Catalog.FEELINGS, feelingList.toSet(), { feelingList = feelingList.toggled(it) },
                     selectedBg = C.Lav, selectedBorder = C.Ovul, selectedFg = C.LavText,
@@ -304,17 +307,17 @@ fun RegistroSheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Actividad sexual")
+                Kicker(stringResource(R.string.registro_sex))
                 OptionChips(Catalog.SEX, setOfNotNull(sex), { sex = if (sex == it) null else it })
-                Text("Solo queda en tu teléfono y no entra en el informe para tu médico.", color = C.Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.registro_sex_note), color = C.Muted, fontSize = 13.sp)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Kicker("Nota")
+                Kicker(stringResource(R.string.registro_note))
                 OutlinedTextField(
                     note, { note = it },
                     Modifier.fillMaxWidth(),
-                    placeholder = { Text("Algo que quieras recordar de hoy…", color = C.Muted) },
+                    placeholder = { Text(stringResource(R.string.registro_note_hint), color = C.Muted) },
                     minLines = 3,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -325,7 +328,7 @@ fun RegistroSheet(
                 )
             }
 
-            PrimaryButton("Guardar", ::saveAndClose)
+            PrimaryButton(stringResource(R.string.common_save), ::saveAndClose)
         }
     }
 }

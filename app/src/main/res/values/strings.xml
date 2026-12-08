@@ -148,4 +148,24 @@
         <item>S</item>
         <item>D</item>
     </string-array>
+    <!-- Daily log sheet -->
+    <string name="common_close">Cerrar</string>
+    <string name="registro_flow">Sangrado</string>
+    <string name="registro_mark_period">Marcar como día de regla</string>
+    <string name="registro_mark_extend">Se sumará a tu regla anterior.</string>
+    <string name="registro_mark_move">Tu siguiente regla empezará este día.</string>
+    <string name="registro_mark_start">Empezará una regla este día.</string>
+    <string name="registro_products">Productos</string>
+    <string name="registro_symptoms">Síntomas</string>
+    <string name="registro_pain">Dolor</string>
+    <string name="registro_pain_scale">0 = nada · 10 = el peor dolor imaginable</string>
+    <string name="registro_pain_where">¿Dónde?</string>
+    <string name="registro_limited">Me impidió hacer mis actividades</string>
+    <string name="registro_mood">Ánimo</string>
+    <string name="registro_feelings">¿Cómo te sentiste?</string>
+    <string name="registro_sex">Actividad sexual</string>
+    <string name="registro_sex_note">Solo queda en tu teléfono y no entra en el informe para tu médico.</string>
+    <string name="registro_note">Nota</string>
+    <string name="registro_note_hint">Algo que quieras recordar de hoy…</string>
+    <string name="common_save">Guardar</string>
 </resources>
