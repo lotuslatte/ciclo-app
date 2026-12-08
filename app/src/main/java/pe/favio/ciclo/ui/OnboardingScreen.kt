@@ -34,6 +34,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
+import pe.favio.ciclo.R
 import pe.favio.ciclo.data.Settings
 import pe.favio.ciclo.domain.Phase
 import pe.favio.ciclo.ui.theme.C
@@ -127,11 +129,11 @@ fun OnboardingScreen(
     Column(Modifier.fillMaxSize().background(C.Bg).systemBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${pager.currentPage + 1} de $PAGES", Modifier.weight(1f).padding(start = 8.dp),
+                stringResource(R.string.onboarding_page_of, pager.currentPage + 1, PAGES), Modifier.weight(1f).padding(start = 8.dp),
                 color = C.Muted, fontSize = 13.sp,
             )
             if (accepted && pager.currentPage < PAGES - 1) {
-                TextButton({ scope.launch { pager.animateScrollToPage(PAGES - 1) } }) { Text("Saltar", color = C.Muted) }
+                TextButton({ scope.launch { pager.animateScrollToPage(PAGES - 1) } }) { Text(stringResource(R.string.onboarding_skip), color = C.Muted) }
             }
         }
 
@@ -176,11 +178,11 @@ fun OnboardingScreen(
             }
             if (pager.currentPage < PAGES - 1) {
                 PrimaryButton(
-                    "Siguiente", { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                    stringResource(R.string.onboarding_next), { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                     enabled = accepted,
                 )
             } else {
-                PrimaryButton("Empezar", ::finish)
+                PrimaryButton(stringResource(R.string.onboarding_start), ::finish)
             }
         }
     }
@@ -218,16 +220,16 @@ private fun MiniRing(modifier: Modifier = Modifier) {
 private fun ColumnScope.WelcomePage(accepted: Boolean, onAccept: (Boolean) -> Unit) {
     Spacer(Modifier.height(12.dp))
     MiniRing(Modifier.align(Alignment.CenterHorizontally))
-    PageTitle("Te damos la bienvenida a Ciclo")
-    Body("Registra tu regla y cómo te sientes. Ciclo calcula cuándo llegará la próxima, en qué fase estás y te da consejos con respaldo científico.")
+    PageTitle(stringResource(R.string.onboarding_welcome_title))
+    Body(stringResource(R.string.onboarding_welcome_body))
     CCard(bg = C.OkBg, border = C.OkBg) {
-        Text("Tus datos no salen de este teléfono.", color = C.OkText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-        Text("La app no usa internet. Puedes guardar un respaldo cuando quieras desde Ajustes.", color = C.OkText, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(stringResource(R.string.onboarding_private_title), color = C.OkText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        Text(stringResource(R.string.onboarding_private_body), color = C.OkText, fontSize = 14.sp, lineHeight = 20.sp)
     }
     CCard {
-        Kicker("Antes de empezar", C.RedText)
+        Kicker(stringResource(R.string.onboarding_before), C.RedText)
         Text(
-            "Si algo falla o te confunde, cuéntanos desde Ajustes, en «Enviar comentarios».",
+            stringResource(R.string.onboarding_feedback),
             color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
         )
         Row(
@@ -241,7 +243,7 @@ private fun ColumnScope.WelcomePage(accepted: Boolean, onAccept: (Boolean) -> Un
             Checkbox(accepted, null, colors = CheckboxDefaults.colors(checkedColor = C.Red, uncheckedColor = C.Muted))
             Spacer(Modifier.width(8.dp))
             Text(
-                "Entiendo que Ciclo no es un dispositivo médico y no reemplaza la consulta médica.",
+                stringResource(R.string.onboarding_accept),
                 fontSize = 14.sp, lineHeight = 20.sp,
             )
         }
@@ -274,13 +276,13 @@ private fun Step(n: Int, text: String) {
 
 @Composable
 private fun MarkPage() {
-    PageTitle("Marca tu regla")
-    Step(1, "El día que te llegue, en la pantalla Hoy toca:")
-    FakeButton("Me llegó la regla", primary = true)
-    Step(2, "Cuando termine, el mismo botón cambia. Tócalo:")
-    FakeButton("Terminó mi regla", primary = true)
-    Step(3, "¿Olvidaste marcarla o te equivocaste? Ve al Calendario y toca ese día. Los botones se adaptan: si el día está justo después de una regla te ofrece alargarla, y si está justo antes, adelantar su inicio.")
-    Body("Si te equivocas, aparece un aviso con «Deshacer».", C.Muted)
+    PageTitle(stringResource(R.string.onboarding_mark_title))
+    Step(1, stringResource(R.string.onboarding_mark_step1))
+    FakeButton(stringResource(R.string.period_start_today), primary = true)
+    Step(2, stringResource(R.string.onboarding_mark_step2))
+    FakeButton(stringResource(R.string.period_end_today), primary = true)
+    Step(3, stringResource(R.string.onboarding_mark_step3))
+    Body(stringResource(R.string.onboarding_mark_undo), C.Muted)
 }
 
 @Composable
@@ -294,48 +296,53 @@ private fun LegendLine(label: String, swatch: Modifier) {
 
 @Composable
 private fun ColorsPage() {
-    PageTitle("Lee tus colores")
-    Body("El anillo de Hoy muestra tu ciclo completo, y el punto blanco marca dónde estás:")
+    PageTitle(stringResource(R.string.onboarding_colors_title))
+    Body(stringResource(R.string.onboarding_colors_ring))
     Row(verticalAlignment = Alignment.CenterVertically) {
         MiniRing(Modifier.size(110.dp))
         Spacer(Modifier.width(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(Phase.MENSTRUAL to "Menstrual", Phase.FOLICULAR to "Folicular", Phase.OVULATORIA to "Ovulatoria", Phase.LUTEA to "Lútea").forEach { (ph, name) ->
+            listOf(
+                Phase.MENSTRUAL to R.string.phase_menstrual,
+                Phase.FOLICULAR to R.string.phase_folicular,
+                Phase.OVULATORIA to R.string.phase_ovulatoria,
+                Phase.LUTEA to R.string.phase_lutea,
+            ).forEach { (ph, name) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).clip(CircleShape).background(ph.ringColor()))
                     Spacer(Modifier.width(8.dp))
-                    Text(name, color = C.Soft, fontSize = 14.sp)
+                    Text(stringResource(name), color = C.Soft, fontSize = 14.sp)
                 }
             }
         }
     }
     HorizontalDivider(color = C.Divider)
-    Body("En el Calendario:")
+    Body(stringResource(R.string.onboarding_colors_calendar))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LegendLine("Regla que registraste", Modifier.clip(CircleShape).background(C.Red))
-        LegendLine("Regla prevista", Modifier.drawBehind {
+        LegendLine(stringResource(R.string.onboarding_legend_logged_period), Modifier.clip(CircleShape).background(C.Red))
+        LegendLine(stringResource(R.string.cal_legend_predicted), Modifier.drawBehind {
             drawCircle(C.Red, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
         })
-        LegendLine("Días fértiles (estimado)", Modifier.clip(CircleShape).background(C.Lav).drawBehind {
+        LegendLine(stringResource(R.string.cal_legend_fertile), Modifier.clip(CircleShape).background(C.Lav).drawBehind {
             drawCircle(C.OvulRing, radius = size.minDimension / 2 - 0.75.dp.toPx(), style = Stroke(1.5.dp.toPx()))
         })
-        LegendLine("Ovulación (estimada)", Modifier.clip(CircleShape).background(C.Ovul).drawBehind {
+        LegendLine(stringResource(R.string.cal_legend_ovulation), Modifier.clip(CircleShape).background(C.Ovul).drawBehind {
             drawCircle(Color.White, radius = size.minDimension / 2 - 3.dp.toPx(), style = Stroke(1.5.dp.toPx()))
         })
-        LegendLine("Hoy", Modifier.drawBehind { drawCircle(C.Text, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx())) })
+        LegendLine(stringResource(R.string.tab_hoy), Modifier.drawBehind { drawCircle(C.Text, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx())) })
     }
-    Body("Las fechas son estimaciones y mejoran a medida que registras más reglas.", C.Muted)
+    Body(stringResource(R.string.onboarding_colors_estimates), C.Muted)
 }
 
 @Composable
 private fun LogPage() {
-    PageTitle("Anota y aprende")
-    Step(1, "Toca «Anotar cómo me siento hoy» para registrar sangrado, síntomas, ánimo y una nota. Si anotas sangrado, puedes marcar ese día como regla.")
-    Step(2, "En Aprende encontrarás qué pasa en cada fase, qué ayuda con los síntomas y cuándo consultar a un profesional. Cada consejo muestra su fuente.")
-    Step(3, "En Ajustes puedes activar recordatorios, poner un PIN y guardar un respaldo.")
+    PageTitle(stringResource(R.string.onboarding_log_title))
+    Step(1, stringResource(R.string.onboarding_log_step1))
+    Step(2, stringResource(R.string.onboarding_log_step2))
+    Step(3, stringResource(R.string.onboarding_log_step3))
     CCard(bg = C.WarnBg, border = C.WarnBorder) {
         Text(
-            "Ciclo no sirve como método anticonceptivo. La información es educativa y no reemplaza la consulta médica.",
+            stringResource(R.string.onboarding_not_contraceptive),
             color = C.WarnText, fontSize = 14.sp, lineHeight = 20.sp,
         )
     }
@@ -367,30 +374,34 @@ private fun SetupPage(
     lastStart: LocalDate?, onLastStart: (LocalDate?) -> Unit,
     onPickDate: () -> Unit,
 ) {
-    PageTitle("Empecemos")
-    Body("Con estos datos las primeras predicciones serán más precisas. Puedes cambiarlos después en Ajustes.")
+    PageTitle(stringResource(R.string.onboarding_setup_title))
+    Body(stringResource(R.string.onboarding_setup_body))
 
     Group {
-        StepperRow("Tu ciclo suele durar", if (unknownCycle) "Usaremos 28 días" else "Del primer día de una regla al de la siguiente", cycle, 21..45, enabled = !unknownCycle, onChange = onCycle)
+        StepperRow(
+            stringResource(R.string.onboarding_cycle_length),
+            stringResource(if (unknownCycle) R.string.onboarding_cycle_default else R.string.onboarding_cycle_hint),
+            cycle, 21..45, enabled = !unknownCycle, onChange = onCycle,
+        )
         Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
-            SetupChoice("No lo sé", unknownCycle, { onUnknownCycle(!unknownCycle) }, Modifier.width(120.dp))
+            SetupChoice(stringResource(R.string.onboarding_dont_know), unknownCycle, { onUnknownCycle(!unknownCycle) }, Modifier.width(120.dp))
         }
         HorizontalDivider(color = C.Divider)
-        StepperRow("Tu regla suele durar", "Días de sangrado", period, 2..10, onChange = onPeriod)
+        StepperRow(stringResource(R.string.onboarding_period_length), stringResource(R.string.onboarding_period_hint), period, 2..10, onChange = onPeriod)
     }
 
     if (!hasData) {
-        Text("¿Cuándo empezó tu última regla?", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.onboarding_last_start), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         val pickedOther = lastStart != null && lastStart != today
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SetupChoice("Hoy", lastStart == today, { onLastStart(today) }, Modifier.weight(1f))
-            SetupChoice(if (pickedOther) Fmt.short(lastStart!!) else "Elegir fecha", pickedOther, onPickDate, Modifier.weight(1f))
-            SetupChoice("Después", lastStart == null, { onLastStart(null) }, Modifier.weight(1f))
+            SetupChoice(stringResource(R.string.tab_hoy), lastStart == today, { onLastStart(today) }, Modifier.weight(1f))
+            SetupChoice(if (pickedOther) Fmt.short(lastStart!!) else stringResource(R.string.onboarding_pick_date), pickedOther, onPickDate, Modifier.weight(1f))
+            SetupChoice(stringResource(R.string.onboarding_later), lastStart == null, { onLastStart(null) }, Modifier.weight(1f))
         }
-        if (lastStart == null) Text("Podrás marcarla en Hoy o en el Calendario.", color = C.Muted, fontSize = 13.sp)
+        if (lastStart == null) Text(stringResource(R.string.onboarding_mark_later), color = C.Muted, fontSize = 13.sp)
     }
 
     Group {
-        SwitchRow("Avisarme antes de la regla", "Una notificación 2 días antes", reminders, onReminders)
+        SwitchRow(stringResource(R.string.onboarding_remind), stringResource(R.string.onboarding_remind_hint), reminders, onReminders)
     }
 }
