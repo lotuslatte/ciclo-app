@@ -168,4 +168,28 @@
     <string name="registro_note">Nota</string>
     <string name="registro_note_hint">Algo que quieras recordar de hoy…</string>
     <string name="common_save">Guardar</string>
+    <!-- Patterns (statistics) screen -->
+    <string name="stats_title">Tus patrones</string>
+    <string name="stats_not_enough">Aún no hay suficientes datos</string>
+    <string name="stats_not_enough_body">Registra al menos 2 reglas para ver la duración de tus ciclos. Si además anotas síntomas y dolor, aquí verás lo que se repite.</string>
+    <string name="stats_range">Rango</string>
+    <string name="stats_range_value">%1$d–%2$d días</string>
+    <string name="stats_cycles">Ciclos</string>
+    <string name="stats_cycle_lengths">Duración de tus ciclos</string>
+    <string name="stats_cycle_band">La franja marca el rango habitual (24 a 38 días).</string>
+    <string name="stats_period_lengths">Duración de tu regla</string>
+    <string name="stats_period_band">La franja marca hasta 8 días, el límite habitual.</string>
+    <string name="stats_patterns">Lo que se repite</string>
+    <string name="stats_patterns_empty">Anota tus síntomas durante al menos 2 ciclos y aquí verás si aparecen siempre en los mismos días.</string>
+    <string name="stats_pattern_one_day">el día %1$d</string>
+    <string name="stats_pattern_days">los días %1$d–%2$d</string>
+    <string name="stats_pattern">Sueles tener %1$s %2$s de tu ciclo</string>
+    <string name="stats_pattern_count">En %1$d de %2$d ciclos anotados</string>
+    <string name="stats_by_phase">Síntomas por fase</string>
+    <string name="stats_pain_by_cycle">Dolor por ciclo</string>
+    <string name="stats_max_pain">Dolor máximo %1$d/10</string>
+    <string name="stats_no_pain">Sin dolor anotado</string>
+    <string name="stats_limited">%1$s limitada</string>
+    <string name="stats_report_button">Informe para tu médico (PDF)</string>
+    <string name="stats_on_device">Todo se calcula en tu teléfono. Nada se envía a ningún servidor.</string>
 </resources>

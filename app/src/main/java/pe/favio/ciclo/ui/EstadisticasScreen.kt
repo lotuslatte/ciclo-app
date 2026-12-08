@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -85,32 +86,32 @@ fun EstadisticasScreen(p: Prediction, data: AppData, today: LocalDate, onBack: (
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack, colors = IconButtonDefaults.iconButtonColors(containerColor = C.Surface, contentColor = C.Text)) {
-                Icon(painterResource(R.drawable.ic_chevron_left), "Volver")
+                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.common_back))
             }
             Spacer(Modifier.width(12.dp))
-            ScreenTitle("Tus patrones")
+            ScreenTitle(stringResource(R.string.stats_title))
         }
 
         if (completed.isEmpty()) {
             CCard {
-                Text("Aún no hay suficientes datos", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text(stringResource(R.string.stats_not_enough), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                 Text(
-                    "Registra al menos 2 reglas para ver la duración de tus ciclos. Si además anotas síntomas y dolor, aquí verás lo que se repite.",
+                    stringResource(R.string.stats_not_enough_body),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
             }
         } else {
             val lengths = completed.map { it.length!! }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MiniStat("Ciclo promedio", Fmt.days(lengths.average().roundToInt()), Modifier.weight(1f))
-                MiniStat("Rango", "${lengths.min()}–${lengths.max()} días", Modifier.weight(1f))
-                MiniStat("Ciclos", "${lengths.size}", Modifier.weight(1f))
+                MiniStat(stringResource(R.string.cal_avg_cycle), Fmt.days(lengths.average().roundToInt()), Modifier.weight(1f))
+                MiniStat(stringResource(R.string.stats_range), stringResource(R.string.stats_range_value, lengths.min(), lengths.max()), Modifier.weight(1f))
+                MiniStat(stringResource(R.string.stats_cycles), "${lengths.size}", Modifier.weight(1f))
             }
         }
 
         if (flags.isNotEmpty()) {
             CCard(bg = C.WarnBg, border = C.WarnBorder) {
-                Kicker("A tener en cuenta", C.WarnText)
+                Kicker(stringResource(R.string.hoy_flags_title), C.WarnText)
                 flags.forEach { Text("• " + it.text(), fontSize = 14.sp, lineHeight = 20.sp) }
                 Text(FLAGS_ADVICE, color = C.Soft, fontSize = 13.sp, lineHeight = 19.sp)
             }
@@ -118,50 +119,50 @@ fun EstadisticasScreen(p: Prediction, data: AppData, today: LocalDate, onBack: (
 
         if (completed.isNotEmpty()) {
             CCard {
-                Kicker("Duración de tus ciclos")
+                Kicker(stringResource(R.string.stats_cycle_lengths))
                 BarChart(
                     completed.map { it.start.format(month).replace(".", "") to it.length!! },
                     minV = 15, maxV = max(45, completed.maxOf { it.length!! } + 3),
                     bandLo = Insights.FIGO_MIN_CYCLE, bandHi = Insights.FIGO_MAX_CYCLE,
                 )
-                Text("La franja marca el rango habitual (24 a 38 días).", color = C.Muted, fontSize = 12.sp)
+                Text(stringResource(R.string.stats_cycle_band), color = C.Muted, fontSize = 12.sp)
             }
         }
 
         if (closedPeriods.isNotEmpty()) {
             CCard {
-                Kicker("Duración de tu regla")
+                Kicker(stringResource(R.string.stats_period_lengths))
                 BarChart(
                     closedPeriods.map { it.start.format(month).replace(".", "") to it.periodDays },
                     minV = 0, maxV = max(12, closedPeriods.maxOf { it.periodDays } + 2),
                     bandLo = 0, bandHi = Insights.FIGO_MAX_PERIOD,
                 )
-                Text("La franja marca hasta 8 días, el límite habitual.", color = C.Muted, fontSize = 12.sp)
+                Text(stringResource(R.string.stats_period_band), color = C.Muted, fontSize = 12.sp)
             }
         }
 
         CCard {
-            Kicker("Lo que se repite")
+            Kicker(stringResource(R.string.stats_patterns))
             if (patterns.isEmpty()) {
                 Text(
-                    "Anota tus síntomas durante al menos 2 ciclos y aquí verás si aparecen siempre en los mismos días.",
+                    stringResource(R.string.stats_patterns_empty),
                     color = C.Soft, fontSize = 14.sp, lineHeight = 20.sp,
                 )
             } else {
                 patterns.take(6).forEach { pt ->
-                    val days = if (pt.fromDay == pt.toDay) "el día ${pt.fromDay}" else "los días ${pt.fromDay}–${pt.toDay}"
+                    val days = if (pt.fromDay == pt.toDay) stringResource(R.string.stats_pattern_one_day, pt.fromDay) else stringResource(R.string.stats_pattern_days, pt.fromDay, pt.toDay)
                     Text(
-                        "Sueles tener ${pt.symptom.lowercase()} $days de tu ciclo",
+                        stringResource(R.string.stats_pattern, pt.symptom.lowercase(), days),
                         fontSize = 15.sp, lineHeight = 21.sp,
                     )
-                    Text("En ${pt.cycles} de ${pt.of} ciclos anotados", color = C.Muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.stats_pattern_count, pt.cycles, pt.of), color = C.Muted, fontSize = 12.sp)
                 }
             }
         }
 
         if (byPhase.isNotEmpty()) {
             CCard {
-                Kicker("Síntomas por fase")
+                Kicker(stringResource(R.string.stats_by_phase))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Phase.entries.forEach { ph ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,25 +191,25 @@ fun EstadisticasScreen(p: Prediction, data: AppData, today: LocalDate, onBack: (
 
         if (history.any { it.maxPain != null || it.limitedDays > 0 }) {
             CCard {
-                Kicker("Dolor por ciclo")
+                Kicker(stringResource(R.string.stats_pain_by_cycle))
                 history.takeLast(8).reversed().forEachIndexed { i, c ->
                     if (i > 0) HorizontalDivider(color = C.Divider)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(Fmt.short(c.start), Modifier.width(64.dp), color = C.Muted, fontSize = 13.sp)
                         Text(
-                            c.maxPain?.let { "Dolor máximo $it/10" } ?: "Sin dolor anotado",
+                            c.maxPain?.let { stringResource(R.string.stats_max_pain, it) } ?: stringResource(R.string.stats_no_pain),
                             Modifier.weight(1f), fontSize = 14.sp,
                             color = if ((c.maxPain ?: 0) >= 7) C.RedText else C.Text,
                         )
-                        if (c.limitedDays > 0) Text("${Fmt.days(c.limitedDays)} limitada", color = C.Muted, fontSize = 12.sp)
+                        if (c.limitedDays > 0) Text(stringResource(R.string.stats_limited, Fmt.days(c.limitedDays)), color = C.Muted, fontSize = 12.sp)
                     }
                 }
             }
         }
 
-        PrimaryButton("Informe para tu médico (PDF)", { report = true })
+        PrimaryButton(stringResource(R.string.stats_report_button), { report = true })
         Text(
-            "Todo se calcula en tu teléfono. Nada se envía a ningún servidor.",
+            stringResource(R.string.stats_on_device),
             Modifier.fillMaxWidth().padding(bottom = 8.dp), color = C.Muted, fontSize = 12.sp,
         )
     }
